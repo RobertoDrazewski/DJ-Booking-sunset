@@ -1,16 +1,20 @@
 export default {
   label: 'EN',
   nav: { book: 'Book', djs: 'DJs', how: 'How it works' },
+  pitch: {
+    title: 'Private estates and after hours',
+    text: 'Designed for celebrations at private estates and for the after hours that follows the province’s major electronic gatherings. When the main stage goes dark, the night carries on in an intimate setting, with a careful selection of artists from Mendoza’s underground.',
+  },
   hero: {
     title: 'I’m Pola',
-    tagline: 'Mendoza’s underground, at your event',
-    lead: 'I’m known in the underground scene and I deal directly with every DJ. Today they are with me in this new venture for sunsets, after hours and private parties at wineries, estates and residences.',
+    tagline: 'The elegance of Mendoza’s underground, at your event',
+    lead: 'I have the privilege of working directly with DJs from Mendoza’s underground scene, who are now with me in this new venture. Sunsets, after hours and private celebrations at wineries, estates and residences.',
     cta: 'Book for 2027',
-    talk: 'Talk to Pola',
+    talk: 'Speak with Pola',
     facts: [
-      ['headphones', 'Direct contact', 'I arrange every booking with the DJ myself.'],
-      ['wave', 'From the underground', 'Artists from Mendoza’s electronic scene.'],
-      ['calendar', '2027 bookings', 'We are now taking dates.'],
+      ['headphones', 'Direct contact', 'I personally arrange every date with the artists.'],
+      ['wave', 'Underground selection', 'A curation of Mendoza’s electronic scene.'],
+      ['calendar', '2027 season', 'The booking calendar is now open.'],
     ],
   },
   spaces: {

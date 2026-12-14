@@ -9,7 +9,7 @@ export default function Header() {
   return (
     <header className="top">
       <a className="brand" href="/" onClick={(e) => { e.preventDefault(); go('/'); }}>
-        {logo && <img src="/img/logo.png" alt="" onError={() => setLogo(false)} />}
+        {logo && <img src="/img/isotipo.png" alt="" onError={() => setLogo(false)} />}
         <span>{BRAND}</span>
       </a>
       <div className="langs">

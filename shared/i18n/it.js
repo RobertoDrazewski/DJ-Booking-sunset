@@ -1,16 +1,20 @@
 export default {
   label: 'IT',
   nav: { book: 'Prenota', djs: 'DJ', how: 'Come funziona' },
+  pitch: {
+    title: 'Tenute private e after hours',
+    text: 'Pensata per le celebrazioni in tenute private e per l’after hours che segue i grandi appuntamenti elettronici della provincia. Quando il palco principale si spegne, la notte continua in un ambiente intimo, con un’attenta selezione di artisti dell’underground di Mendoza.',
+  },
   hero: {
     title: 'Sono Pola',
-    tagline: 'L’underground di Mendoza, al vostro evento',
-    lead: 'Mi conoscono nella scena underground e tratto direttamente con ogni DJ. Oggi mi accompagnano in questo nuovo progetto per sunset, after hours e feste private in cantine, tenute e residenze.',
+    tagline: 'L’eleganza dell’underground di Mendoza, al vostro evento',
+    lead: 'Ho il privilegio di lavorare a diretto contatto con i DJ della scena underground di Mendoza, che oggi mi accompagnano in questo nuovo progetto. Sunset, after hours e celebrazioni private in cantine, tenute e residenze.',
     cta: 'Prenota per il 2027',
     talk: 'Parla con Pola',
     facts: [
-      ['headphones', 'Contatto diretto', 'Organizzo personalmente con ogni DJ.'],
-      ['wave', 'Dall’underground', 'Artisti della scena elettronica di Mendoza.'],
-      ['calendar', 'Prenotazioni 2027', 'Stiamo già ricevendo le date.'],
+      ['headphones', 'Contatto diretto', 'Organizzo personalmente ogni data con gli artisti.'],
+      ['wave', 'Selezione underground', 'Una curatela della scena elettronica di Mendoza.'],
+      ['calendar', 'Stagione 2027', 'Il calendario delle prenotazioni è aperto.'],
     ],
   },
   spaces: {

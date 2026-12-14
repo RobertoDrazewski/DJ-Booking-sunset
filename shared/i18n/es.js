@@ -1,16 +1,20 @@
 export default {
   label: 'ES',
   nav: { book: 'Reservar', djs: 'DJs', how: 'Cómo funciona' },
+  pitch: {
+    title: 'Fincas privadas y after hours',
+    text: 'Una propuesta pensada para celebraciones en fincas privadas y para el after hours que sigue a los grandes encuentros electrónicos de la provincia. Cuando el escenario principal se apaga, la noche continúa en un entorno íntimo, con una cuidada selección de artistas del under mendocino.',
+  },
   hero: {
     title: 'Soy Pola',
-    tagline: 'El underground de Mendoza, en su evento',
-    lead: 'Me conocen en la escena underground y trato directo con cada DJ. Hoy me acompañan en este nuevo proyecto para sunsets, after hours y fiestas privadas en bodegas, fincas y residencias.',
+    tagline: 'La elegancia del under mendocino, en su evento',
+    lead: 'Tengo el privilegio de trabajar en contacto directo con DJs de la escena under de Mendoza, quienes hoy me acompañan en este nuevo proyecto. Sunsets, after hours y celebraciones privadas en bodegas, fincas y residencias.',
     cta: 'Reservar para 2027',
-    talk: 'Hablar con Pola',
+    talk: 'Conversar con Pola',
     facts: [
-      ['headphones', 'Trato directo', 'Coordino personalmente con cada DJ.'],
-      ['wave', 'Desde el underground', 'Artistas de la escena electrónica de Mendoza.'],
-      ['calendar', 'Reservas 2027', 'Ya estamos recibiendo fechas.'],
+      ['headphones', 'Trato directo', 'Coordino personalmente cada fecha con los artistas.'],
+      ['wave', 'Selección under', 'Una curaduría de la escena electrónica mendocina.'],
+      ['calendar', 'Temporada 2027', 'La agenda de reservas ya está abierta.'],
     ],
   },
   spaces: {
