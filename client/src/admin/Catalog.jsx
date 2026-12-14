@@ -54,10 +54,6 @@ function Form({ initial, categories, done, onError }) {
       {isDj && field('styles', 'Estilos', 200)}
       {isDj && field('instagram', 'Instagram (se muestra en la web)', 200)}
       {field('bio', 'Descripción', 800, true)}
-      {isDj && (<>
-        {field('bio_en', 'Descripción en inglés (opcional)', 800, true)}
-        {field('bio_it', 'Descripción en italiano (opcional)', 800, true)}
-      </>)}
       {field('equipment', 'Equipo', 1000, true)}
       {field('contact', 'Contacto (solo lo ves vos)', 200)}
       {field('social', 'Otras redes (solo las ves vos)', 200)}

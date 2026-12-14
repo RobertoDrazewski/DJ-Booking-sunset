@@ -2,9 +2,16 @@ export default {
   label: 'EN',
   nav: { book: 'Book', djs: 'DJs', how: 'How it works' },
   hero: {
-    title: 'The sound of an unrepeatable night',
-    lead: 'DJs and sound for sunsets, after hours and private celebrations at wineries, estates and residences. We arrive fully equipped and look after every detail.',
-    cta: 'Request a quote',
+    title: 'I’m Pola',
+    tagline: 'Mendoza’s underground, at your event',
+    lead: 'I’m known in the underground scene and I deal directly with every DJ. Today they are with me in this new venture for sunsets, after hours and private parties at wineries, estates and residences.',
+    cta: 'Book for 2027',
+    talk: 'Talk to Pola',
+    facts: [
+      ['headphones', 'Direct contact', 'I arrange every booking with the DJ myself.'],
+      ['wave', 'From the underground', 'Artists from Mendoza’s electronic scene.'],
+      ['calendar', '2027 bookings', 'We are now taking dates.'],
+    ],
   },
   spaces: {
     title: 'Settings',
@@ -29,6 +36,8 @@ export default {
   },
   whatsapp: 'Message us on WhatsApp',
   contact: 'Contact',
+  install: 'Install the app',
+  adminAccess: 'Admin access',
   footer: 'DJs and sound for events in Mendoza, Argentina.',
   wizard: {
     steps: ['Event', 'Music', 'Date', 'Venue', 'Guests', 'Services', 'Contact'],

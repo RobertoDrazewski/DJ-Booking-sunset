@@ -2,9 +2,16 @@ export default {
   label: 'IT',
   nav: { book: 'Prenota', djs: 'DJ', how: 'Come funziona' },
   hero: {
-    title: 'Il suono di una notte irripetibile',
-    lead: 'DJ e impianto audio per sunset, after hours e feste private in cantine, tenute e residenze. Arriviamo con tutto il necessario e curiamo ogni dettaglio.',
-    cta: 'Richiedi un preventivo',
+    title: 'Sono Pola',
+    tagline: 'L’underground di Mendoza, al vostro evento',
+    lead: 'Mi conoscono nella scena underground e tratto direttamente con ogni DJ. Oggi mi accompagnano in questo nuovo progetto per sunset, after hours e feste private in cantine, tenute e residenze.',
+    cta: 'Prenota per il 2027',
+    talk: 'Parla con Pola',
+    facts: [
+      ['headphones', 'Contatto diretto', 'Organizzo personalmente con ogni DJ.'],
+      ['wave', 'Dall’underground', 'Artisti della scena elettronica di Mendoza.'],
+      ['calendar', 'Prenotazioni 2027', 'Stiamo già ricevendo le date.'],
+    ],
   },
   spaces: {
     title: 'Ambientazioni',
@@ -29,6 +36,8 @@ export default {
   },
   whatsapp: 'Scriveteci su WhatsApp',
   contact: 'Contatti',
+  install: 'Installa l’app',
+  adminAccess: 'Accesso amministratore',
   footer: 'DJ e impianto audio per eventi a Mendoza, Argentina.',
   wizard: {
     steps: ['Evento', 'Musica', 'Data', 'Luogo', 'Persone', 'Servizi', 'Contatto'],

@@ -1,3 +1,4 @@
+import Install from './Install.jsx';
 import { WHATSAPP, WHATSAPP_LABEL } from '@shared/constants.js';
 import { useT } from '../i18n/index.jsx';
 import Icon from './Icon.jsx';
@@ -14,7 +15,10 @@ export default function Footer() {
           <span><strong>WhatsApp</strong><br />{WHATSAPP_LABEL}</span>
         </a>
       </section>
+      <Install />
       <p>{t.footer}</p>
+      <p><a className="powered" href="/admin"><Icon name="lock" />{t.adminAccess}</a></p>
+      <p><a className="powered" href="https://puma-code.com" target="_blank" rel="noopener noreferrer">Powered by Puma Code</a></p>
     </footer>
   );
 }

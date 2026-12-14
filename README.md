@@ -22,7 +22,7 @@ Sin `SMTP_PASS`, los correos se muestran en la consola.
 ## Imágenes
 
 En `client/public/img/`: `logo.png`, `logo-completo.png`, `portada.jpg`, `sunset.jpg`, `after.jpg`, `fiesta.jpg`,
-`bodega.jpg`, `finca.jpg`, `empresa.jpg`. Falta `casamiento.jpg`; al agregarla aparece sola al volver a publicar. Conviene que cada una pese menos de 300 KB.
+`bodega.jpg`, `finca.jpg`, `empresa.jpg`, `casamiento.jpg`. Conviene que cada una pese menos de 300 KB.
 
 ## Guía para Paula
 

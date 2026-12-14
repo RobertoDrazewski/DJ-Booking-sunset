@@ -2,9 +2,16 @@ export default {
   label: 'ES',
   nav: { book: 'Reservar', djs: 'DJs', how: 'Cómo funciona' },
   hero: {
-    title: 'El sonido de una noche irrepetible',
-    lead: 'DJs y sonido para sunsets, after hours y celebraciones privadas en bodegas, fincas y residencias. Llegamos con todo y cuidamos cada detalle.',
-    cta: 'Solicitar cotización',
+    title: 'Soy Pola',
+    tagline: 'El underground de Mendoza, en su evento',
+    lead: 'Me conocen en la escena underground y trato directo con cada DJ. Hoy me acompañan en este nuevo proyecto para sunsets, after hours y fiestas privadas en bodegas, fincas y residencias.',
+    cta: 'Reservar para 2027',
+    talk: 'Hablar con Pola',
+    facts: [
+      ['headphones', 'Trato directo', 'Coordino personalmente con cada DJ.'],
+      ['wave', 'Desde el underground', 'Artistas de la escena electrónica de Mendoza.'],
+      ['calendar', 'Reservas 2027', 'Ya estamos recibiendo fechas.'],
+    ],
   },
   spaces: {
     title: 'Escenarios',
@@ -29,6 +36,8 @@ export default {
   },
   whatsapp: 'Escribir por WhatsApp',
   contact: 'Contacto',
+  install: 'Instalar la app',
+  adminAccess: 'Acceso administrador',
   footer: 'DJs y sonido para eventos privados en Mendoza, Argentina.',
   wizard: {
     steps: ['Evento', 'Música', 'Fecha', 'Lugar', 'Personas', 'Servicios', 'Contacto'],
