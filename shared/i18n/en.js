@@ -3,20 +3,20 @@ export default {
   locale: 'en-US',
   nav: { join: 'Join' },
   hero: {
-    title: 'DJs for the summer',
-    tagline: 'Sunsets from January to March, by the lagoon',
-    lead: 'We are a small events company building our roster of Mendoza DJs for the whole season. If you have your own equipment, sign up and apply for the dates.',
+    title: 'From the Mendoza underground to the private sunset',
+    tagline: 'Summer season, January to March, by the lagoon',
+    lead: 'We are a small production company and we want the Mendoza underground to sound in a place that does it justice. Join our roster and apply to the summer dates: you will see each event’s rate before you apply.',
     cta: 'I want to join',
     dates: 'See the dates',
     facts: [
       ['calendar', 'Summer season', 'Dates from January to March 2027.'],
       ['finca', 'One venue', 'Every event takes place at a finca in Maipú.'],
-      ['wave', 'Paid by the hour', 'You are paid for the event hours.'],
+      ['wave', 'Paid by the hour', 'The rate is shown on each date, before you apply.'],
     ],
   },
   pitch: {
-    title: 'We are looking for DJs for the whole season',
-    text: 'We are a small events company and we need DJs for the summer sunsets, from January to March. They take place at a finca in Maipú, on the lagoon stage. Once you sign up you join our roster of Mendoza DJs and can apply for each date in the calendar.',
+    title: 'A scene that deserves a good stage',
+    text: 'We are a small production company and we believe the talent of the Mendoza underground deserves a well-kept venue and fair treatment. We run private sunsets from January to March on the lagoon stage of a finca in Maipú. Once you sign up you join our roster of Mendoza DJs and apply to the dates that suit you, with the rate shown before you decide.',
     finca: 'Visit Terranea Casa Rural',
   },
   gear: {

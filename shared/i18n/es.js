@@ -3,20 +3,20 @@ export default {
   locale: 'es-AR',
   nav: { join: 'Sumarme' },
   hero: {
-    title: 'DJs para el verano',
-    tagline: 'Sunsets de enero a marzo, junto a la laguna',
-    lead: 'Somos una pequeña organizadora de eventos y estamos armando la cartera de DJs de Mendoza para toda la temporada. Si contás con tu equipo, registrate y postulate a las fechas.',
+    title: 'Del under mendocino al sunset privado',
+    tagline: 'Temporada de verano, de enero a marzo, junto a la laguna',
+    lead: 'Somos una pequeña productora y queremos que el under de Mendoza suene en un lugar a su altura. Sumate a nuestra cartera de DJs y postulate a las fechas del verano: vas a ver la tarifa de cada evento antes de postularte.',
     cta: 'Quiero sumarme',
     dates: 'Ver las fechas',
     facts: [
       ['calendar', 'Temporada de verano', 'Fechas de enero a marzo de 2027.'],
       ['finca', 'Una sola sede', 'Todos los eventos son en una finca de Maipú.'],
-      ['wave', 'Pago por hora', 'Se abona el horario del evento.'],
+      ['wave', 'Pago por hora', 'Tarifa informada en cada fecha, antes de postularte.'],
     ],
   },
   pitch: {
-    title: 'Buscamos DJs para toda la temporada',
-    text: 'Somos una pequeña organizadora de eventos y necesitamos DJs para los sunsets del verano, de enero a marzo. Los realizamos en una finca de Maipú, sobre la tarima de la laguna. Quien se registra queda en nuestra base de DJs de Mendoza y puede postularse a cada fecha del calendario.',
+    title: 'Una escena que merece buen escenario',
+    text: 'Somos una pequeña productora y creemos que el talento del under mendocino merece un lugar cuidado y un trato justo. Organizamos sunsets privados de enero a marzo, sobre la tarima de la laguna de una finca en Maipú. Al registrarte pasás a formar parte de nuestra cartera de DJs de Mendoza y te postulás a las fechas que te convengan, con la tarifa a la vista antes de decidir.',
     finca: 'Conocer Terranea Casa Rural',
   },
   gear: {
