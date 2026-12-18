@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { I18nProvider } from './i18n/index.jsx';
-import { WhatsAppFloat } from './components/WhatsApp.jsx';
 import Admin from './admin/Admin.jsx';
 import Home from './pages/Home.jsx';
-import Quote from './pages/Quote.jsx';
-import Reserve from './pages/Reserve.jsx';
+import Signup from './pages/Signup.jsx';
 
 export const go = (path) => {
   window.history.pushState({}, '', path);
@@ -20,11 +18,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   if (path.startsWith('/admin')) return <Admin />;
-  const token = /^\/cotizacion\/([\w-]+)/.exec(path)?.[1];
   return (
-    <I18nProvider>
-      {token ? <Quote token={token} /> : path === '/reservar' ? <Reserve /> : <Home />}
-      <WhatsAppFloat />
-    </I18nProvider>
+    <I18nProvider>{path === '/sumarme' ? <Signup /> : <Home />}</I18nProvider>
   );
 }

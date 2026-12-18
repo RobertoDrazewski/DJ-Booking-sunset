@@ -1,14 +1,20 @@
+import { randomBytes } from 'node:crypto';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import { todayISO } from '../../shared/constants.js';
-import { isAdmin } from './auth.js';
+import { eventHours, todayISO } from '../../shared/constants.js';
+import { isAdmin, same } from './auth.js';
 import { env } from './config.js';
-import { all, get, run } from './db.js';
-import { mailAnswer, mailNewRequest, mailReceived } from './mailer.js';
-import { requestSchema } from './validation.js';
+import { all, get, hourlyRate, run, tx } from './db.js';
+import { notifyNewDj } from './push.js';
+import { applySchema, djSchema } from './validation.js';
 
 const api = express.Router();
-const strict = rateLimit({ windowMs: 60 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
+const limiter = (limit) => rateLimit({ windowMs: 60 * 60 * 1000, limit, standardHeaders: true, legacyHeaders: false });
+const registerLimit = limiter(10);
+const applyLimit = limiter(30);
+const MAX_DJS = 200;
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(randomBytes(6), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
 async function captcha(req, res, next) {
   if (!env.turnstileSecret) return next();
@@ -25,52 +31,61 @@ async function captcha(req, res, next) {
   }
 }
 
+/** Decodifica una foto JPEG enviada como data URL. null si no es válida. */
+function jpeg(dataUrl) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!m) return null;
+  const b = Buffer.from(m[1], 'base64');
+  return b.length > 1000 && b.length <= 650_000 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null;
+}
+
 api.get('/health', (_req, res) => res.json({ ok: true }));
 api.get('/config', (_req, res) => res.json({ turnstileSiteKey: env.turnstileSiteKey }));
-api.get('/blocked', (_req, res) => res.json(all('SELECT date FROM blocks WHERE date >= ?', todayISO()).map((r) => r.date)));
 
-// Solo datos de presentación: sin precios ni contacto. De las redes, únicamente Instagram.
-api.get('/djs', (_req, res) => res.json(all(`
-  SELECT p.id, p.name, p.bio, p.bio_en, p.bio_it, p.styles, p.instagram, p.photo_v AS v, p.photo IS NOT NULL AS hasPhoto FROM providers p
-  JOIN categories c ON c.id = p.category_id WHERE c.name = 'DJs' AND p.public = 1 AND p.active = 1 ORDER BY p.name`)));
+// Solo datos de presentación: nada de contacto, equipo ni código.
+api.get('/djs', (_req, res) => res.json(all('SELECT id, name, styles, instagram, bio FROM djs WHERE visible = 1 ORDER BY name COLLATE NOCASE')));
 
-api.get('/photo/:id', (req, res) => {
-  const p = get('SELECT photo, public, active FROM providers WHERE id = ?', Number(req.params.id) || 0);
-  if (!p?.photo || (!(p.public && p.active) && !isAdmin(req))) return res.status(404).end();
-  res.set('Content-Type', 'image/jpeg').set('Cache-Control', 'private, max-age=86400').send(Buffer.from(p.photo));
+api.get('/dj/:id/photo/:pos', (req, res) => {
+  const row = get(`SELECT p.data, d.visible FROM dj_photos p JOIN djs d ON d.id = p.dj_id WHERE p.dj_id = ? AND p.pos = ?`, Number(req.params.id) || 0, Number(req.params.pos));
+  if (!row || (!row.visible && !isAdmin(req))) return res.status(404).end();
+  res.set('Content-Type', 'image/jpeg').set('Cache-Control', 'private, max-age=3600').send(Buffer.from(row.data));
 });
 
-api.post('/requests', strict, captcha, async (req, res) => {
-  const d = requestSchema.parse(req.body);
-  if (get('SELECT 1 AS x FROM blocks WHERE date = ?', d.date)) return res.status(409).json({ error: 'busy' });
-  const { lastInsertRowid: id } = run('INSERT INTO requests (lang, date, event_type, name, data) VALUES (?, ?, ?, ?, ?)', d.lang, d.date, d.eventType, d.name, JSON.stringify(d));
-  // La solicitud ya quedó guardada: un fallo de correo no debe hacer que el cliente la duplique.
-  const results = await Promise.allSettled([mailNewRequest(Number(id), d), mailReceived(d)]);
-  for (const r of results) if (r.status === 'rejected') console.error('mail', r.reason.message);
-  res.status(201).json({ ok: true });
+api.post('/djs', registerLimit, captcha, (req, res) => {
+  const d = djSchema.parse(req.body);
+  if (d.website) return res.status(201).json({ code: newCode() }); // un bot: se simula el alta y no se guarda nada
+  const photos = d.photos.map(jpeg);
+  if (photos.includes(null)) return res.status(400).json({ error: 'invalid', fields: { photos: ['jpeg'] } });
+  if (get('SELECT COUNT(*) AS n FROM djs').n >= MAX_DJS) return res.status(503).json({ error: 'full' });
+  if (get('SELECT 1 AS x FROM djs WHERE email = ?', d.email)) return res.status(409).json({ error: 'exists' });
+  const code = newCode();
+  tx(() => {
+    const id = run(`INSERT INTO djs (name, email, phone, instagram, styles, bio, power_w, speakers, mixer, own_booth, equipment_notes, code)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, d.name, d.email, d.phone, d.instagram, d.styles, d.bio, d.powerW, d.speakers, d.mixer, Number(d.ownBooth), d.equipmentNotes, code).lastInsertRowid;
+    photos.forEach((p, i) => run('INSERT INTO dj_photos (dj_id, pos, data) VALUES (?, ?, ?)', id, i, p));
+  });
+  notifyNewDj(d.name);
+  res.status(201).json({ code });
 });
 
-const byToken = (token) => get(`SELECT q.price, q.includes, r.id, r.status, r.data
-  FROM quotes q JOIN requests r ON r.id = q.request_id WHERE q.token = ?`, token);
-
-api.get('/quote/:token', (req, res) => {
-  const q = byToken(req.params.token);
-  if (!q) return res.status(404).json({ error: 'not_found' });
-  const d = JSON.parse(q.data);
-  res.json({ price: q.price, includes: q.includes, status: q.status, lang: d.lang, eventType: d.eventType, date: d.date, start: d.start, end: d.end });
+api.get('/gigs', (_req, res) => {
+  const hourly = hourlyRate();
+  res.json(all("SELECT id, date, start, end, note, rate, status FROM gigs WHERE date >= ? AND status != 'cancelada' ORDER BY date", todayISO()).map((g) => {
+    const hours = eventHours(g.start, g.end);
+    const rate = g.rate ?? hourly;
+    return { id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, status: g.status, hours, rate, total: rate ? Math.round(hours * rate) : null };
+  }));
 });
 
-// La respuesta se registra solo con POST: abrir el enlace no cambia nada.
-api.post('/quote/:token', strict, (req, res) => {
-  const q = byToken(req.params.token);
-  if (!q) return res.status(404).json({ error: 'not_found' });
-  if (q.status !== 'cotizada') return res.status(409).json({ error: 'closed' });
-  const accepted = req.body?.accept === true;
-  const status = accepted ? 'aceptada' : 'cancelada';
-  run('UPDATE requests SET status = ? WHERE id = ?', status, q.id);
-  run("UPDATE quotes SET answered_at = datetime('now') WHERE request_id = ?", q.id);
-  mailAnswer(q.id, JSON.parse(q.data), accepted).catch((e) => console.error('mail', e.message));
-  res.json({ status });
+api.post('/gigs/:id/apply', applyLimit, (req, res) => {
+  const { email, code } = applySchema.parse(req.body);
+  const dj = get('SELECT id, code FROM djs WHERE email = ?', email);
+  if (!dj || !same(dj.code, code)) return res.status(403).json({ error: 'credentials' });
+  const gig = get('SELECT id, date, status FROM gigs WHERE id = ?', Number(req.params.id) || 0);
+  if (!gig || gig.date < todayISO() || gig.status === 'cancelada') return res.status(404).json({ error: 'not_found' });
+  if (gig.status !== 'abierta') return res.status(409).json({ error: 'closed' });
+  run('INSERT OR IGNORE INTO applications (gig_id, dj_id) VALUES (?, ?)', gig.id, dj.id);
+  res.json({ ok: true });
 });
 
 export default api;

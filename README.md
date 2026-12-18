@@ -1,36 +1,27 @@
-# Pola DJ Booking
+# Sunset Sessions Mza
 
-DJs y sonido para eventos en Mendoza: web de reservas con cotización por correo y panel de gestión.
+Web de convocatoria de DJs para los sunsets de verano (enero a marzo) en la finca de Terranea, Maipú.
+
+- Los DJs se registran con tres fotos, biografía y los datos de su equipo (mínimo: 500 W, parlantes de 15 pulgadas, mezcladora o PC).
+- Su perfil se muestra en la landing; teléfono, correo y equipo los ve solo la organización en el panel.
+- Cada DJ recibe un código personal que, junto con su correo, le permite postularse a las fechas del calendario.
+- La organización define la tarifa por hora; se paga solo el horario del evento (el armado y la prueba de sonido no se computan).
+
+## Variables de entorno
+
+Ver `.env.example`. Obligatorias: `ADMIN_USER`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `SITE_URL`. Opcionales: Turnstile.
+
+## Despliegue
+
+Docker (`Dockerfile`), puerto 3001, volumen `/data` (base SQLite `app.db`).
 
 ## Desarrollo
 
-    npm install
-    cp .env.example .env    # completar ADMIN_PASSWORD
-    npm run dev             # http://localhost:5173  ·  panel en /admin
+```
+npm ci
+npm run dev
+```
 
-Sin `SMTP_PASS`, los correos se muestran en la consola.
+## Panel
 
-## Publicación en Coolify
-
-1. Nueva aplicación desde el repositorio privado, con Build Pack **Dockerfile** y puerto **3001**.
-2. Volumen persistente montado en **/data** (ahí vive la base de datos, con las fotos).
-3. Variables de entorno: las de `.env.example`.
-4. Dominio `pola.puma-code.com`, apuntado por el túnel de Cloudflare.
-5. En Cloudflare Turnstile, crear un widget para `pola.puma-code.com` y cargar sus dos claves.
-6. `SMTP_PASS` es una contraseña de aplicación de Google (requiere verificación en dos pasos).
-
-## Imágenes
-
-En `client/public/img/`: `logo.png`, `logo-completo.png`, `portada.jpg`, `sunset.jpg`, `after.jpg`, `fiesta.jpg`,
-`bodega.jpg`, `finca.jpg`, `empresa.jpg`, `casamiento.jpg`. Conviene que cada una pese menos de 300 KB.
-
-## Guía para Paula
-
-El panel está en **pola.puma-code.com/admin**.
-
-- **Cargar un DJ:** Cartera → DJs → Agregar DJ. Nombre, foto, estilos, Instagram (usuario o enlace), descripción, equipo y tarifas. Desde la lista se puede editar o eliminar. Para que salga en la web, dejar marcado "Mostrar en la web".
-- **Otros proveedores:** elegir la categoría (o crear una con "+ Categoría") y agregar el proveedor.
-- **Cotizar:** Solicitudes → abrir el pedido → sumar DJ y costos → revisar el margen o escribir el precio → Enviar al cliente.
-- **Confirmar:** cuando el cliente acepta, cambiar el estado a "confirmada".
-- **Bloquear fechas:** Calendario → tocar el día → Bloquear fecha.
-- **Tarifas sugeridas:** pestaña Tarifas. Los cambios se copian a los DJs que se carguen desde ese momento.
+En `/admin`: cartera de DJs (contacto, equipo, código, ocultar o eliminar), fechas, tarifa por hora y postulaciones, con confirmación del DJ de cada fecha.

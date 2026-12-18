@@ -1,10 +1,10 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { env } from './config.js';
 
-const COOKIE = 'pola_session';
+const COOKIE = 'session';
 const DAYS = 30;
 const sign = (v) => createHmac('sha256', env.sessionSecret + env.adminPassword).update(v).digest('base64url');
-const same = (a, b) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
+export const same = (a, b) => timingSafeEqual(createHash('sha256').update(String(a)).digest(), createHash('sha256').update(String(b)).digest());
 const options = () => ({ httpOnly: true, sameSite: 'strict', secure: env.prod, path: '/' });
 
 export function isAdmin(req) {

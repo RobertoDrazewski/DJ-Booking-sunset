@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Pola DJ Booking",
-  "short_name": "Pola DJ",
-  "description": "DJs y sonido para eventos en Mendoza.",
+  "name": "Sunset Sessions Mza",
+  "short_name": "Sunset Mza",
+  "description": "Convocatoria de DJs para los sunsets del verano en Mendoza.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",

@@ -8,46 +8,34 @@ export const db = new DatabaseSync(env.dbPath);
 db.exec(`
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
-CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
-CREATE TABLE IF NOT EXISTS providers (
-  id INTEGER PRIMARY KEY, category_id INTEGER NOT NULL REFERENCES categories(id), name TEXT NOT NULL,
-  bio TEXT NOT NULL DEFAULT '', bio_en TEXT NOT NULL DEFAULT '', bio_it TEXT NOT NULL DEFAULT '',
-  styles TEXT NOT NULL DEFAULT '', equipment TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', social TEXT NOT NULL DEFAULT '',
-  public INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, photo BLOB, photo_v INTEGER NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS djs (
+  id INTEGER PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  name TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE, phone TEXT NOT NULL,
+  instagram TEXT NOT NULL DEFAULT '', styles TEXT NOT NULL DEFAULT '', bio TEXT NOT NULL,
+  power_w INTEGER NOT NULL, speakers TEXT NOT NULL, mixer TEXT NOT NULL,
+  own_booth INTEGER NOT NULL DEFAULT 0, equipment_notes TEXT NOT NULL DEFAULT '',
+  code TEXT NOT NULL, visible INTEGER NOT NULL DEFAULT 1, seen INTEGER NOT NULL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS rates (
-  provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE, event_type TEXT NOT NULL, price INTEGER NOT NULL,
-  PRIMARY KEY (provider_id, event_type)
+CREATE TABLE IF NOT EXISTS dj_photos (
+  dj_id INTEGER NOT NULL REFERENCES djs(id) ON DELETE CASCADE, pos INTEGER NOT NULL, data BLOB NOT NULL,
+  PRIMARY KEY (dj_id, pos)
 );
-CREATE TABLE IF NOT EXISTS base_rates (key TEXT PRIMARY KEY, price INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS requests (
-  id INTEGER PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (datetime('now')), status TEXT NOT NULL DEFAULT 'solicitada',
-  lang TEXT NOT NULL, date TEXT NOT NULL, event_type TEXT NOT NULL, name TEXT NOT NULL, data TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS gigs (
+  id INTEGER PRIMARY KEY, date TEXT NOT NULL UNIQUE, start TEXT NOT NULL, end TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '', rate INTEGER, status TEXT NOT NULL DEFAULT 'abierta',
+  dj_id INTEGER REFERENCES djs(id) ON DELETE SET NULL
 );
-CREATE TABLE IF NOT EXISTS quotes (
-  request_id INTEGER PRIMARY KEY REFERENCES requests(id) ON DELETE CASCADE, items TEXT NOT NULL, cost INTEGER NOT NULL,
-  price INTEGER NOT NULL, includes TEXT NOT NULL DEFAULT '', token TEXT UNIQUE, sent_at TEXT, answered_at TEXT
+CREATE TABLE IF NOT EXISTS applications (
+  gig_id INTEGER NOT NULL REFERENCES gigs(id) ON DELETE CASCADE,
+  dj_id INTEGER NOT NULL REFERENCES djs(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (gig_id, dj_id)
 );
-CREATE TABLE IF NOT EXISTS blocks (date TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS push_subs (
+  endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
-
-// Las bases creadas antes de sumar Instagram reciben la columna al arrancar.
-if (!db.prepare('PRAGMA table_info(providers)').all().some((c) => c.name === 'instagram')) {
-  db.exec("ALTER TABLE providers ADD COLUMN instagram TEXT NOT NULL DEFAULT ''");
-}
-
-// Categorías iniciales y tarifas sugeridas (editables desde el panel). Solo se cargan la primera vez.
-if (!db.prepare('SELECT 1 FROM categories').get()) {
-  const cat = db.prepare('INSERT INTO categories (name) VALUES (?)');
-  for (const n of ['DJs', 'Sonido', 'Iluminación', 'Grupos electrógenos', 'Fletes']) cat.run(n);
-  const rate = db.prepare('INSERT INTO base_rates (key, price) VALUES (?, ?)');
-  const suggested = {
-    sunset: 200000, after: 200000, private_party: 150000, tasting: 150000, winery: 250000,
-    wedding: 400000, corporate: 300000, birthday: 150000, other: 200000,
-    dj_sound: 350000, lights: 100000,
-  };
-  for (const [k, v] of Object.entries(suggested)) rate.run(k, v);
-}
 
 export const all = (sql, ...p) => db.prepare(sql).all(...p);
 export const get = (sql, ...p) => db.prepare(sql).get(...p);
@@ -56,3 +44,6 @@ export const tx = (fn) => {
   db.exec('BEGIN');
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 };
+
+/** Tarifa por hora general (ARS), o null si todavía no se definió. */
+export const hourlyRate = () => Number(get("SELECT value FROM settings WHERE key = 'hourly_rate'")?.value) || null;

@@ -1,0 +1,32 @@
+import * as webpush from 'web-push';
+import { env } from './config.js';
+import { all, get, run } from './db.js';
+
+export const pushEnabled = Boolean(env.vapidPublic && env.vapidPrivate);
+if (pushEnabled) webpush.setVapidDetails(env.vapidSubject, env.vapidPublic, env.vapidPrivate);
+
+export const unseen = () => get('SELECT COUNT(*) AS n FROM djs WHERE seen = 0').n;
+
+/** Envía un aviso a todos los celulares y navegadores suscriptos. Devuelve cuántos lo recibieron. */
+async function broadcast(payload) {
+  if (!pushEnabled) return 0;
+  const body = JSON.stringify(payload);
+  let sent = 0;
+  await Promise.all(all('SELECT endpoint, p256dh, auth FROM push_subs').map(async (s) => {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400 });
+      sent += 1;
+    } catch (e) {
+      if (e.statusCode === 404 || e.statusCode === 410) run('DELETE FROM push_subs WHERE endpoint = ?', s.endpoint);
+      else console.error('push', e.statusCode || e.message);
+    }
+  }));
+  return sent;
+}
+
+/** Aviso de un alta nueva; nunca hace fallar el alta. */
+export function notifyNewDj(name) {
+  broadcast({ title: 'Nuevo DJ dado de alta', body: `${name} se registró.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
+
+export const pushTest = () => broadcast({ title: 'Avisos activados', body: 'Así te va a llegar cada alta de DJ.', badge: unseen(), url: '/admin' });

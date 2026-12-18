@@ -1,21 +1,18 @@
-export const BRAND = 'Pola DJ Booking';
-export const WHATSAPP = '5492616978847';
-export const WHATSAPP_LABEL = '+54 9 261 697-8847';
+// Para cambiar el nombre de la marca: acá, en client/index.html y en client/public/manifest.webmanifest.
+export const BRAND = 'Sunset Sessions Mza';
+export const FINCA_URL = 'https://terraneacasarural.com.ar/';
 export const TZ = 'America/Argentina/Mendoza';
-
-export const EVENT_TYPES = ['sunset', 'after', 'private_party', 'tasting', 'winery', 'wedding', 'corporate', 'birthday', 'other'];
-export const STYLES = ['house', 'deep', 'melodic', 'techno', 'progressive', 'organic', 'downtempo', 'lounge', 'nudisco', 'open'];
-export const AMBIENCES = ['chill', 'groove', 'peak', 'journey'];
-export const VENUES = ['finca', 'winery', 'rural', 'house', 'hall', 'terrace', 'other'];
-export const SETTINGS = ['indoor', 'outdoor', 'both'];
-export const TRI = ['yes', 'no', 'unknown'];
-export const POWER = ['available', 'generator', 'unknown'];
-export const NEEDS = ['dj_sound', 'dj_only', 'lights', 'generator', 'freight'];
-export const STATUSES = ['solicitada', 'cotizada', 'aceptada', 'confirmada', 'realizada', 'cancelada'];
+export const MIN_POWER_W = 500;
 
 export const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
-export const money = (n, lang = 'es') => new Intl.NumberFormat(lang === 'es' ? 'es-AR' : lang, { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n);
-export const longDate = (iso, lang = 'es') => new Intl.DateTimeFormat(lang === 'es' ? 'es-AR' : lang, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+export const money = (n, lang = 'es-AR') => new Intl.NumberFormat(lang, { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n);
+export const longDate = (iso, lang = 'es-AR') => new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+
+const minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+/** Horas del evento; si termina antes de la hora de inicio, cruza la medianoche. */
+export const eventHours = (start, end) => ((minutes(end) - minutes(start) + 1440) % 1440) / 60;
+export const hoursLabel = (h, lang = 'es-AR') => `${new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(h)} h`;
+export const timeRange = (start, end, lang = 'es-AR') => (lang.startsWith('en') ? `${start} to ${end}` : `${start} a ${end} h`);
 
 /** Usuario de Instagram a partir de "@usuario", "usuario" o el enlace del perfil. null si no es válido. */
 export function igHandle(value) {

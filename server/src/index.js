@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
@@ -18,15 +18,21 @@ app.use(helmet({
   contentSecurityPolicy: { useDefaults: true, directives: { 'script-src': ["'self'", CF], 'frame-src': [CF], 'connect-src': ["'self'", CF], 'img-src': ["'self'", 'data:', 'blob:'], 'upgrade-insecure-requests': env.prod ? [] : null } },
 }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false }));
-app.use('/api/admin/providers', express.json({ limit: '3mb' }));
+// El alta de DJ lleva tres fotos.
+app.use('/api/djs', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '50kb' }));
 app.use('/api/admin', admin);
 app.use('/api', api);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
-if (existsSync(env.clientDist)) {
-  app.use(express.static(env.clientDist));
-  app.get('/{*splat}', (_req, res) => res.sendFile(join(env.clientDist, 'index.html')));
+const indexFile = join(env.clientDist, 'index.html');
+if (existsSync(indexFile)) {
+  // Las etiquetas para compartir el enlace usan la dirección real del sitio (SITE_URL).
+  const html = readFileSync(indexFile, 'utf8').replaceAll('__SITE_URL__', env.siteUrl);
+  // El panel se instala como su propia app (otro manifiesto, abre en /admin).
+  const adminHtml = html.replace('/manifest.webmanifest', '/admin.webmanifest');
+  app.use(express.static(env.clientDist, { index: false }));
+  app.get('/{*splat}', (req, res) => res.type('html').send(req.path === '/admin' || req.path.startsWith('/admin/') ? adminHtml : html));
 }
 
 app.use((err, _req, res, _next) => {

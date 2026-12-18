@@ -10,7 +10,6 @@ const P = {
   mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
   check: 'M4 12l5 5L20 6',
   instagram: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.5 6.5h.01',
-  whatsapp: 'M3 21l1.6-4.7A9 9 0 1 1 7.7 19.4zM9 8c-1 4 3 8 7 7l.5-2-2.5-1-1 1c-1.2-.5-2.5-1.8-3-3l1-1-1-2.5z',
   headphones: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z',
   wave: 'M2 12h3l2-6 3 12 3-15 3 13 2-4h4',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
@@ -18,6 +17,12 @@ const P = {
   lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
+  power: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  speaker: 'M7 3h10v18H7zM12 7h.01M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  mixer: 'M4 5h16v14H4zM8 8v8M12 8v8M16 8v8M6.5 11h3M10.5 14h3M14.5 10h3',
+  booth: 'M3 10h18M5 10v10M19 10v10M3 10l2-5h14l2 5',
+  clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
+  tool: 'M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7z',
 };
 
 export default function Icon({ name }) {

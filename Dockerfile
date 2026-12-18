@@ -9,7 +9,7 @@ COPY shared shared
 RUN npm run build
 
 FROM node:22-slim
-ENV NODE_ENV=production PORT=3001 DB_PATH=/data/pola.db
+ENV NODE_ENV=production PORT=3001 DB_PATH=/data/app.db
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY client/package.json client/

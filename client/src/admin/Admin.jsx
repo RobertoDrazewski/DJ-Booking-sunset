@@ -1,28 +1,36 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BRAND } from '@shared/constants.js';
 import { api } from '../api.js';
-import Catalog from './Catalog.jsx';
-import Month from './Month.jsx';
-import Rates from './Rates.jsx';
-import RequestDetail from './RequestDetail.jsx';
-import Requests from './Requests.jsx';
+import Install from '../components/Install.jsx';
+import Alerts from './Alerts.jsx';
+import Djs from './Djs.jsx';
+import Gigs from './Gigs.jsx';
 
-const TABS = [['requests', 'Solicitudes'], ['calendar', 'Calendario'], ['catalog', 'Cartera'], ['rates', 'Tarifas']];
+const TABS = [['gigs', 'Fechas'], ['djs', 'DJs']];
 
 export default function Admin() {
   const [auth, setAuth] = useState(null);
-  const [tab, setTab] = useState('requests');
-  const [open, setOpen] = useState(() => Number(window.location.hash.slice(1)) || 0);
+  const [tab, setTab] = useState('gigs');
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
-  useEffect(() => { api('/admin/requests').then(() => setAuth(true)).catch(() => setAuth(false)); }, []);
-  const expired = useCallback((e) => { if (e.status === 401) setAuth(false); else window.alert('No se pudo completar. Intentá de nuevo.'); }, []);
-  const show = (id) => { setOpen(id); window.history.replaceState({}, '', id ? `/admin#${id}` : '/admin'); window.scrollTo(0, 0); };
+  const [unseen, setUnseen] = useState(0);
+  useEffect(() => { api('/admin/unseen').then((r) => { setAuth(true); setUnseen(r.count); }).catch(() => setAuth(false)); }, []);
+  // El número en el ícono de la app instalada.
+  useEffect(() => {
+    if (!auth) return;
+    if (unseen > 0) navigator.setAppBadge?.(unseen).catch(() => {}); else navigator.clearAppBadge?.().catch(() => {});
+  }, [auth, unseen]);
+  const seen = useCallback(() => api('/admin/djs/seen', 'POST', {}).then(() => setUnseen(0)).catch(() => {}), []);
+  const onError = useCallback((e) => {
+    if (e.status === 401) setAuth(false);
+    else if (e.status === 409) window.alert('Ya hay una fecha cargada en ese día.');
+    else window.alert('No se pudo completar. Revisá los datos e intentá de nuevo.');
+  }, []);
 
   async function login(e) {
     e.preventDefault();
-    try { await api('/admin/login', 'POST', { user, password: pass }); setPass(''); setError(''); setAuth(true); } catch (err) {
+    try { await api('/admin/login', 'POST', { user, password: pass }); setPass(''); setError(''); setAuth(true); api('/admin/unseen').then((r) => setUnseen(r.count)).catch(() => {}); } catch (err) {
       setError(err.status === 429 ? 'Demasiados intentos. Probá en unos minutos.' : 'Usuario o clave incorrectos.');
     }
   }
@@ -47,19 +55,17 @@ export default function Admin() {
       <header className="top">
         <span className="brand">{BRAND}</span>
         <div>
+          <Install />
           <a className="link" href="/">Web</a>
           <button type="button" className="link" onClick={() => api('/admin/logout', 'POST').then(() => setAuth(false))}>Salir</button>
         </div>
       </header>
       <main className="wrap narrow">
-        {open ? <RequestDetail id={open} back={() => show(0)} onError={expired} />
-          : tab === 'requests' ? <Requests open={show} onError={expired} />
-          : tab === 'calendar' ? <Month open={show} onError={expired} />
-          : tab === 'catalog' ? <Catalog onError={expired} />
-          : <Rates onError={expired} />}
+        <Alerts />
+        {tab === 'gigs' ? <Gigs onError={onError} /> : <Djs onError={onError} onSeen={seen} />}
       </main>
       <nav className="tabs">
-        {TABS.map(([k, label]) => <button key={k} type="button" aria-pressed={!open && tab === k} onClick={() => { show(0); setTab(k); }}>{label}</button>)}
+        {TABS.map(([k, label]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); window.scrollTo(0, 0); }}>{label}{k === 'djs' && unseen > 0 && <b className="count">{unseen}</b>}</button>)}
       </nav>
     </div>
   );
