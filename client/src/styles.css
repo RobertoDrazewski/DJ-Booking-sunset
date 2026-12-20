@@ -271,7 +271,7 @@ footer img.foot-mark { width: 120px; }
 select { width: 100%; }
 
 /* ===== Panel de control: herramientas al costado y navbar en escritorio, barra inferior en el celular ===== */
-.shell { display: grid; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; background: var(--bg); }
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; background: var(--bg); }
 .sh-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; z-index: 5; }
 .sh-head .brand { flex: none; font-size: .72rem; }
 .sh-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
@@ -364,3 +364,17 @@ select { width: 100%; }
 .sound.on::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(207,148,121,.55); animation: sound-pulse 2.4s ease-out infinite; pointer-events: none; }
 @keyframes sound-pulse { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sound.on::after { animation: none; } }
+
+/* Celular: la barra de arriba siempre completa (volver a la web y salir a la vista), debajo de la hora del teléfono */
+.sh-head { padding-top: calc(6px + env(safe-area-inset-top)); min-width: 0; }
+@media (max-width: 899px) {
+  .sh-head { gap: 4px; padding-inline: 8px; }
+  .sh-head .brand { font-size: 0; gap: 0; }
+  .sh-head .brand img { height: 30px; }
+  .sh-clock { gap: 6px; margin-right: 0; min-width: 0; }
+  .sh-time time { font-size: 1rem; }
+  .sh-actions { flex: none; gap: 0; }
+  .sh-icon { min-width: 38px; padding: 0 3px; }
+  .sh-me { padding: 0 3px; }
+  .sh-avatar { width: 32px; height: 32px; }
+}
