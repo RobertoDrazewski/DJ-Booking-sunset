@@ -52,16 +52,17 @@ app.get('/sitemap.xml', (_req, res) => {
   const lastmod = (existsSync(indexFile) ? statSync(indexFile).mtime : new Date()).toISOString().slice(0, 10);
   const urls = Object.keys(PAGES).map((p) => `  <url>\n    <loc>${env.siteUrl}${p === '/' ? '/' : p}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${p === '/' ? '1.0' : '0.7'}</priority>\n  </url>`).join('\n');
   res.type('application/xml').set('Cache-Control', 'public, max-age=3600')
-    .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    .send(`<?xml version="1.0" encoding="UTF-8"?>\n<!-- Sunset Sessions Mza es un producto de Puma Code (https://puma-code.com) -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 });
 
 if (existsSync(indexFile)) {
   const raw = readFileSync(indexFile, 'utf8').replaceAll('__SITE_URL__', env.siteUrl);
+  const PUMA = { '@type': 'Organization', name: 'Puma Code', url: 'https://puma-code.com' };
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${env.siteUrl}/#org`, name: 'Sunset Sessions Mza', url: `${env.siteUrl}/`, logo: `${env.siteUrl}/icon-512.png`, image: `${env.siteUrl}/img/og.jpg`, description: 'Productora del under mendocino. Cartera de DJs y eventos en Maipú, Mendoza.', areaServed: { '@type': 'AdministrativeArea', name: 'Mendoza, Argentina' }, address: { '@type': 'PostalAddress', addressLocality: 'Maipú', addressRegion: 'Mendoza', addressCountry: 'AR' } },
-      { '@type': 'WebSite', '@id': `${env.siteUrl}/#site`, url: `${env.siteUrl}/`, name: 'Sunset Sessions Mza', inLanguage: ['es-AR', 'en'], publisher: { '@id': `${env.siteUrl}/#org` } },
+      { '@type': 'Organization', '@id': `${env.siteUrl}/#org`, name: 'Sunset Sessions Mza', url: `${env.siteUrl}/`, logo: `${env.siteUrl}/icon-512.png`, image: `${env.siteUrl}/img/og.jpg`, description: 'Productora del under mendocino. Cartera de DJs y eventos en Maipú, Mendoza.', parentOrganization: PUMA, areaServed: { '@type': 'AdministrativeArea', name: 'Mendoza, Argentina' }, address: { '@type': 'PostalAddress', addressLocality: 'Maipú', addressRegion: 'Mendoza', addressCountry: 'AR' } },
+      { '@type': 'WebSite', '@id': `${env.siteUrl}/#site`, url: `${env.siteUrl}/`, name: 'Sunset Sessions Mza', inLanguage: ['es-AR', 'en'], publisher: { '@id': `${env.siteUrl}/#org` }, creator: PUMA, isPartOf: { '@type': 'WebSite', name: 'Puma Code', url: 'https://puma-code.com' } },
     ],
   }).replaceAll('<', '\\u003c');
   const page = (path) => {

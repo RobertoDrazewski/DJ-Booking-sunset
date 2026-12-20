@@ -13,7 +13,7 @@ export default function Footer() {
       <p><a className="powered" href={FINCA_URL} target="_blank" rel="noopener noreferrer">{t.pitch.finca}</a></p>
       <Install />
       <p><a className="powered" href="/admin"><Icon name="lock" />{t.adminAccess}</a></p>
-      <p><a className="powered" href="https://puma-code.com" target="_blank" rel="noopener noreferrer">Powered by Puma Code</a></p>
+      <p><a className="powered" href="https://puma-code.com" target="_blank" rel="noopener noreferrer">Un producto de Puma Code</a></p>
     </footer>
   );
 }
