@@ -1,13 +1,17 @@
+import { randomBytes } from 'node:crypto';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { eventHours, todayISO } from '../../shared/constants.js';
+import { eventHours, igHandle, todayISO } from '../../shared/constants.js';
 import { env } from './config.js';
 import { hashPassword, login, logout, requireAdmin, requireSuper } from './auth.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
 import { pushEnabled, pushTest, unseen } from './push.js';
 import { adminBookingSchema, gigSchema, isoDate } from './validation.js';
 import { capacity, eventsOn } from './bookings.js';
+
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(randomBytes(6), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
 const api = express.Router();
 api.post('/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true }), login);
@@ -109,6 +113,24 @@ api.get('/djs', (_req, res) => res.json(all(`
     d.own_booth AS ownBooth, d.equipment_notes AS equipmentNotes, d.code, d.visible, d.seen,
     (SELECT COUNT(*) FROM applications a WHERE a.dj_id = d.id) AS applications
   FROM djs d ORDER BY d.created_at DESC, d.id DESC`).map((d) => ({ ...d, ownBooth: Boolean(d.ownBooth), visible: Boolean(d.visible), seen: Boolean(d.seen) }))));
+
+// Alta de un DJ desde el panel (sin fotos ni equipo obligatorios): queda habilitado y se le devuelve su código para postularse.
+const zt = (max, min = 0) => z.string().trim().min(min).max(max);
+const adminDjSchema = z.object({
+  name: zt(60, 2), email: zt(120).toLowerCase().email(), phone: zt(40, 6), instagram: zt(200).default(''), styles: zt(120).default(''), bio: zt(800).default(''),
+  powerW: z.preprocess((v) => (v === '' || v == null ? 0 : v), z.coerce.number().int().min(0).max(200_000)),
+  speakers: zt(200).default(''), mixer: zt(200).default(''), ownBooth: z.boolean().default(false), equipmentNotes: zt(600).default(''),
+});
+api.post('/djs', (req, res) => {
+  const d = adminDjSchema.parse(req.body);
+  const handle = d.instagram ? igHandle(d.instagram) : '';
+  if (handle === null) return res.status(400).json({ error: 'invalid', fields: { instagram: ['instagram'] } });
+  if (get('SELECT 1 AS x FROM djs WHERE email = ?', d.email)) return res.status(409).json({ error: 'exists' });
+  const code = newCode();
+  const idNew = run(`INSERT INTO djs (name, email, phone, instagram, styles, bio, power_w, speakers, mixer, own_booth, equipment_notes, code, seen)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)`, d.name, d.email, d.phone, handle || '', d.styles, d.bio, d.powerW, d.speakers, d.mixer, Number(d.ownBooth), d.equipmentNotes, code).lastInsertRowid;
+  res.status(201).json({ ok: true, id: Number(idNew), code });
+});
 
 api.get('/unseen', (_req, res) => res.json({ count: unseen() }));
 api.post('/djs/seen', (_req, res) => { run('UPDATE djs SET seen = 1 WHERE seen = 0'); res.json({ ok: true }); });

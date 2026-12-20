@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { api } from '../api.js';
 import Instagram from '../components/Instagram.jsx';
 
@@ -31,21 +32,55 @@ function Detail({ d, reload, onError }) {
   );
 }
 
+const blank = { name: '', email: '', phone: '', instagram: '', styles: '', bio: '' };
+
+function NewDj({ done, onError }) {
+  const [f, setF] = useState(blank);
+  const [code, setCode] = useState('');
+  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const save = async (e) => {
+    e.preventDefault();
+    try { const r = await api('/admin/djs', 'POST', f); setCode(r.code); done(); } catch (err) {
+      if (err.status === 409) window.alert('Ya hay un DJ con ese correo.');
+      else if (err.status === 400) window.alert('Revisá los datos: nombre, correo y teléfono son obligatorios.');
+      else onError(err);
+    }
+  };
+  if (code) return <div className="panel"><p className="ok">DJ dado de alta y habilitado.</p><p>Código para postularse: <strong className="mono">{code}</strong></p><p className="hint">Pasáselo junto con su correo: con eso se postula a las fechas.</p><button type="button" className="btn small" onClick={() => { setCode(''); setF(blank); done(true); }}>Listo</button></div>;
+  return (
+    <form className="panel" onSubmit={save}>
+      <h3>Alta de DJ</h3>
+      <label>Nombre artístico<input required maxLength="60" value={f.name} onChange={set('name')} /></label>
+      <div className="two"><label>Correo<input type="email" required value={f.email} onChange={set('email')} /></label><label>Teléfono<input type="tel" required value={f.phone} onChange={set('phone')} /></label></div>
+      <div className="two"><label>Instagram (opcional)<input value={f.instagram} onChange={set('instagram')} /></label><label>Estilos (opcional)<input maxLength="120" value={f.styles} onChange={set('styles')} /></label></div>
+      <label>Presentación (opcional)<textarea rows="3" maxLength="800" value={f.bio} onChange={set('bio')} /></label>
+      <button type="submit" className="btn">Dar de alta y habilitar</button>
+    </form>
+  );
+}
+
 export default function Djs({ onError, onSeen }) {
+  const [adding, setAdding] = useState(false);
+  const [filter, setFilter] = useState('on');
   const [djs, setDjs] = useState(null);
   const [open, setOpen] = useState(0);
   const reload = useCallback(() => api('/admin/djs').then(setDjs).catch(onError), [onError]);
   // Se muestran los nuevos y recién después se los marca como vistos.
   useEffect(() => { reload().then(() => onSeen()); }, [reload, onSeen]);
   if (!djs) return null;
+  const on = djs.filter((d) => d.visible);
+  const shown = filter === 'on' ? on : filter === 'off' ? djs.filter((d) => !d.visible) : djs;
   return (
     <>
-      <h1 className="small">Cartera de DJs</h1>
-      <p className="hint">{djs.length ? `${djs.length} en la base. Tocá uno para ver su contacto y su equipo.` : 'Todavía no se registró ningún DJ.'}</p>
-      {djs.map((d) => (
+      <div className="row-between"><h1 className="small">Cartera de DJs</h1><button type="button" className="btn small" onClick={() => setAdding(!adding)}><Plus size={18} /> Alta de DJ</button></div>
+      <p className="hint">{djs.length ? `${on.length} habilitados de ${djs.length}. Tocá uno para ver su contacto y su equipo.` : 'Todavía no se registró ningún DJ.'}</p>
+      {adding && <NewDj onError={onError} done={(close) => { reload(); if (close) setAdding(false); }} />}
+      <div className="chips">{[['on', `Habilitados (${on.length})`], ['off', `Ocultos (${djs.length - on.length})`], ['all', 'Todos']].map(([k, l]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}</div>
+      {!shown.length && <p className="hint">No hay DJs en esta vista.</p>}
+      {shown.map((d) => (
         <div key={d.id} className="item-dj">
           <button type="button" className="row person" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? 0 : d.id)}>
-            <img src={`/api/dj/${d.id}/photo/0`} alt="" loading="lazy" />
+            <img src={`/api/dj/${d.id}/photo/0`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
             <span><strong>{d.name}</strong><br /><span className="hint">{d.phone} · {when(d.createdAt)}</span></span>
             <span className="badges">
               {!d.seen && <span className="badge nuevo">Nuevo</span>}
