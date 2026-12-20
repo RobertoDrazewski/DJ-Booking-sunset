@@ -8,6 +8,7 @@ import Header from '../components/Header.jsx';
 import Icon from '../components/Icon.jsx';
 import Instagram from '../components/Instagram.jsx';
 import Wave from '../components/Wave.jsx';
+import BookEvent from './BookEvent.jsx';
 import { useT } from '../i18n/index.jsx';
 
 const join = () => go('/sumarme');
@@ -144,6 +145,7 @@ export default function Home() {
           <div className="hero-actions">
             <button type="button" className="btn" onClick={join}>{t.hero.cta}</button>
             <a className="btn ghost" href="#fechas">{t.hero.dates}</a>
+            <a className="btn ghost" href="#evento">{t.book.cta}</a>
           </div>
         </div>
         <Wave />
@@ -172,6 +174,7 @@ export default function Home() {
         <Cards items={t.pay.items} className="steps two-col" />
       </section>
       <Gigs />
+      <BookEvent />
       <Djs />
       <section className="wrap">
         <h2>{t.how.title}</h2>

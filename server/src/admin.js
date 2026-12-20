@@ -6,7 +6,8 @@ import { env } from './config.js';
 import { hashPassword, login, logout, requireAdmin, requireSuper } from './auth.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
 import { pushEnabled, pushTest, unseen } from './push.js';
-import { gigSchema, isoDate } from './validation.js';
+import { adminBookingSchema, gigSchema, isoDate } from './validation.js';
+import { capacity, eventsOn } from './bookings.js';
 
 const api = express.Router();
 api.post('/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true }), login);
@@ -39,6 +40,69 @@ api.delete('/users/:id', requireSuper, (req, res) => {
   if (!run('DELETE FROM admin_users WHERE id = ?', id(req)).changes) return notFound(res);
   res.json({ ok: true });
 });
+
+// Clima de la finca (Maipú), sin clave ni costo: se guarda 15 minutos para no consultar de más.
+let weatherCache = { at: 0, data: null };
+api.get('/weather', async (_req, res) => {
+  if (weatherCache.data && Date.now() - weatherCache.at < 15 * 60 * 1000) return res.json(weatherCache.data);
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-33.0&longitude=-68.79&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FArgentina%2FMendoza&forecast_days=4';
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    weatherCache = { at: Date.now(), data: {
+      now: { temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, wind: Math.round(j.current.wind_speed_10m), humidity: j.current.relative_humidity_2m },
+      days: j.daily.time.map((d, i) => ({ date: d, code: j.daily.weather_code[i], max: Math.round(j.daily.temperature_2m_max[i]), min: Math.round(j.daily.temperature_2m_min[i]), rain: j.daily.precipitation_probability_max[i] })),
+    } };
+    res.json(weatherCache.data);
+  } catch (e) {
+    console.error('weather', e.message);
+    if (weatherCache.data) return res.json(weatherCache.data);
+    res.status(502).json({ error: 'weather' });
+  }
+});
+
+// Reservas de eventos (web, Terranea o cargadas a mano).
+const bookingView = (b) => ({ ...b, seen: Boolean(b.seen), dj: b.dj_id ? get('SELECT id, name, phone FROM djs WHERE id = ?', b.dj_id) : null, fromTerranea: b.venue === 'terranea' });
+api.get('/bookings', (_req, res) => res.json(all('SELECT * FROM bookings ORDER BY date DESC, id DESC').map(bookingView)));
+api.post('/bookings/seen', (_req, res) => { run('UPDATE bookings SET seen = 1 WHERE seen = 0'); res.json({ ok: true }); });
+api.post('/bookings', (req, res) => {
+  const b = adminBookingSchema.parse(req.body);
+  const id = run('INSERT INTO bookings (source, status, company, contact, email, phone, date, start, end, venue, place, guests, note, dj_id, price, seen) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)',
+    'manual', b.status || 'confirmada', b.company, b.contact, b.email, b.phone, b.date, b.start, b.end, b.venue, b.venue === 'terranea' && !b.place ? 'Terranea Casa Rural' : b.place, b.guests, b.note, b.djId ?? null, b.price).lastInsertRowid;
+  res.status(201).json({ ok: true, id: Number(id), over: eventsOn(b.date) > capacity() });
+});
+api.put('/bookings/:id', (req, res) => {
+  const cur = get('SELECT * FROM bookings WHERE id = ?', id(req));
+  if (!cur) return notFound(res);
+  const b = adminBookingSchema.parse({ ...cur, ...req.body, guests: req.body?.guests ?? cur.guests, price: req.body?.price ?? cur.price });
+  const djId = req.body && 'djId' in req.body ? b.djId ?? null : cur.dj_id;
+  if (djId && !get('SELECT 1 AS x FROM djs WHERE id = ?', djId)) return notFound(res);
+  if (djId && (b.status || cur.status) === 'confirmada' && get("SELECT 1 AS x FROM bookings WHERE dj_id = ? AND date = ? AND status = 'confirmada' AND id != ?", djId, b.date, cur.id)) return res.status(409).json({ error: 'dj_busy' });
+  run('UPDATE bookings SET status=?, company=?, contact=?, email=?, phone=?, date=?, start=?, end=?, venue=?, place=?, guests=?, note=?, dj_id=?, price=?, seen=1 WHERE id=?',
+    b.status || cur.status, b.company, b.contact, b.email, b.phone, b.date, b.start, b.end, b.venue, b.place, b.guests, b.note, djId, b.price, cur.id);
+  res.json({ ok: true });
+});
+api.delete('/bookings/:id', (req, res) => { run('DELETE FROM bookings WHERE id = ?', id(req)); res.json({ ok: true }); });
+
+// Agenda de proveedores de eventos (baños, mesas y sillas, cocina, mozos).
+const text = (v, n = 160) => String(v ?? '').trim().slice(0, n);
+const providerOf = (b) => ({ name: text(b.name, 120), trade: text(b.trade, 120), contact: text(b.contact, 160), whatsapp: String(b.whatsapp ?? '').replace(/\D/g, '').slice(0, 20), phone: text(b.phone, 120), email: text(b.email, 120), note: text(b.note, 1000) });
+api.get('/providers', (_req, res) => res.json(all('SELECT * FROM providers ORDER BY name COLLATE NOCASE')));
+api.post('/providers', (req, res) => {
+  const p = providerOf(req.body || {});
+  if (!p.name) return res.status(400).json({ error: 'invalid' });
+  const r = run('INSERT INTO providers (name, trade, contact, whatsapp, phone, email, note) VALUES (?,?,?,?,?,?,?)', p.name, p.trade, p.contact, p.whatsapp, p.phone, p.email, p.note);
+  res.status(201).json({ ok: true, id: Number(r.lastInsertRowid) });
+});
+api.put('/providers/:id', (req, res) => {
+  const p = providerOf(req.body || {});
+  if (!p.name) return res.status(400).json({ error: 'invalid' });
+  if (!get('SELECT 1 AS x FROM providers WHERE id = ?', id(req))) return notFound(res);
+  run('UPDATE providers SET name=?, trade=?, contact=?, whatsapp=?, phone=?, email=?, note=? WHERE id=?', p.name, p.trade, p.contact, p.whatsapp, p.phone, p.email, p.note, id(req));
+  res.json({ ok: true });
+});
+api.delete('/providers/:id', (req, res) => { run('DELETE FROM providers WHERE id = ?', id(req)); res.json({ ok: true }); });
 
 api.get('/djs', (_req, res) => res.json(all(`
   SELECT d.id, d.created_at AS createdAt, d.name, d.email, d.phone, d.instagram, d.styles, d.bio, d.power_w AS powerW, d.speakers, d.mixer,

@@ -5,8 +5,9 @@ import { eventHours, todayISO } from '../../shared/constants.js';
 import { isAdmin, same } from './auth.js';
 import { env } from './config.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
-import { notifyApplication, notifyNewDj } from './push.js';
-import { applySchema, djSchema } from './validation.js';
+import { notifyApplication, notifyNewBooking, notifyNewDj } from './push.js';
+import { availability, capacity, eventsOn, terraneaOn } from './bookings.js';
+import { applySchema, bookingSchema, djSchema } from './validation.js';
 
 const api = express.Router();
 const limiter = (limit) => rateLimit({ windowMs: 60 * 60 * 1000, limit, standardHeaders: true, legacyHeaders: false });
@@ -101,6 +102,27 @@ api.post('/gigs/:id/apply', applyLimit, (req, res) => {
   if (gig.status !== 'abierta') return res.status(409).json({ error: 'closed' });
   if (run('INSERT OR IGNORE INTO applications (gig_id, dj_id) VALUES (?, ?)', gig.id, dj.id).changes) notifyApplication(dj.name, gig.date);
   res.json({ ok: true });
+});
+
+// Reservas de eventos: cualquier empresa o persona puede pedir un DJ para su fecha. Terranea tiene prioridad sobre el calendario.
+const bookingLimit = limiter(8);
+api.get('/booking/availability', (_req, res) => {
+  const from = todayISO();
+  const to = new Date(Date.parse(`${from}T12:00:00Z`) + 365 * 864e5).toISOString().slice(0, 10);
+  res.json({ from, ...availability(from, to) });
+});
+
+api.post('/booking', bookingLimit, captcha, (req, res) => {
+  const b = bookingSchema.parse(req.body);
+  if (b.website) return res.status(201).json({ ok: true }); // un bot: se simula y no se guarda
+  if (b.date < todayISO()) return res.status(400).json({ error: 'invalid', fields: { date: ['past'] } });
+  if (eventsOn(b.date) >= capacity() || (b.venue === 'terranea' && terraneaOn(b.date))) return res.status(409).json({ error: 'date_full' });
+  const dup = get("SELECT 1 AS x FROM bookings WHERE email = ? AND date = ? AND status IN ('pendiente','confirmada')", b.email, b.date);
+  if (dup) return res.status(409).json({ error: 'duplicate' });
+  run('INSERT INTO bookings (source, company, contact, email, phone, date, start, end, venue, place, guests, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    'web', b.company, b.contact, b.email, b.phone, b.date, b.start, b.end, b.venue, b.venue === 'terranea' ? 'Terranea Casa Rural' : b.place, b.guests, b.note);
+  notifyNewBooking(b.company, b.date);
+  res.status(201).json({ ok: true });
 });
 
 export default api;

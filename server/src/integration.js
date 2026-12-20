@@ -3,6 +3,7 @@ import express from 'express';
 import { z } from 'zod';
 import { env } from './config.js';
 import { get, run } from './db.js';
+import { enforceTerraneaPriority } from './bookings.js';
 import { notifyGigCancelled, notifyNewGig } from './push.js';
 import { isoDate } from './validation.js';
 
@@ -36,16 +37,19 @@ api.post('/request', (req, res) => {
     if (onDate && onDate.id !== own.id) return res.status(409).json({ error: 'date_taken' });
     const status = own.status === 'cancelada' ? (own.djId ? 'cubierta' : 'abierta') : own.status;
     run('UPDATE gigs SET date=?, start=?, end=?, place=?, people=?, note=?, status=? WHERE id=?', r.date, r.start, r.end, r.place, r.people, note, status, own.id);
+    enforceTerraneaPriority(r.date);
     return res.json({ ok: true, id: own.id });
   }
   if (onDate) {
     if (onDate.extRef) return res.status(409).json({ error: 'date_taken' });
     // Ya había una fecha cargada a mano ese día: se completa con el lugar y las personas sin tocar el resto.
     run('UPDATE gigs SET ext_ref=?, place=?, people=? WHERE id=?', r.ref, r.place, r.people, onDate.id);
+    enforceTerraneaPriority(r.date);
     return res.json({ ok: true, id: onDate.id, merged: true });
   }
   const id = run('INSERT INTO gigs (date, start, end, note, place, people, ext_ref) VALUES (?,?,?,?,?,?,?)', r.date, r.start, r.end, note, r.place, r.people, r.ref).lastInsertRowid;
   notifyNewGig(r.date, r.place);
+  enforceTerraneaPriority(r.date);
   res.status(201).json({ ok: true, id: Number(id) });
 });
 

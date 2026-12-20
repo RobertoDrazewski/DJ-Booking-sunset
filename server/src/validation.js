@@ -40,3 +40,37 @@ export const gigSchema = z.object({
   rate: money,
   status: z.enum(['abierta', 'cancelada']).optional(),
 }).refine((g) => g.start !== g.end, { message: 'time', path: ['end'] });
+
+export const bookingSchema = z.object({
+  company: text(100, 2),
+  contact: text(80),
+  email,
+  phone: text(40, 6),
+  date: isoDate,
+  start: time,
+  end: time,
+  venue: z.enum(['terranea', 'otro']),
+  place: text(160),
+  guests: z.coerce.number().int().min(1).max(5000),
+  note: text(600).default(''),
+  website: z.string().max(200).optional(),
+}).refine((b) => b.start !== b.end, { message: 'time', path: ['end'] })
+  .refine((b) => b.venue === 'terranea' || b.place.length >= 3, { message: 'place', path: ['place'] });
+
+// Alta manual desde el panel: el email es opcional y se puede fijar estado, DJ y precio.
+export const adminBookingSchema = z.object({
+  company: text(100, 2),
+  contact: text(80).default(''),
+  email: z.preprocess((v) => (v === '' ? undefined : v), email.optional()).transform((v) => v ?? ''),
+  phone: text(40).default(''),
+  date: isoDate,
+  start: time,
+  end: time,
+  venue: z.enum(['terranea', 'otro']).default('otro'),
+  place: text(160).default(''),
+  guests: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().int().min(0).max(5000).nullable()).default(null),
+  note: text(600).default(''),
+  price: money.default(null),
+  status: z.enum(['pendiente', 'confirmada', 'rechazada', 'cancelada', 'desplazada']).optional(),
+  djId: z.number().int().nullable().optional(),
+}).refine((b) => b.start !== b.end, { message: 'time', path: ['end'] });

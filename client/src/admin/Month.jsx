@@ -7,7 +7,8 @@ import Calendar from '../components/Calendar.jsx';
 export default function Month({ onError }) {
   const [gigs, setGigs] = useState(null);
   const [picked, setPicked] = useState('');
-  const reload = useCallback(() => api('/admin/gigs').then(setGigs).catch(onError), [onError]);
+  const [bookings, setBookings] = useState([]);
+  const reload = useCallback(() => Promise.all([api('/admin/gigs'), api('/admin/bookings')]).then(([g, b]) => { setGigs(g); setBookings(b.filter((x) => x.status === 'pendiente' || x.status === 'confirmada')); }).catch(onError), [onError]);
   useEffect(() => { reload(); }, [reload]);
   const byDate = useMemo(() => Object.fromEntries((gigs || []).map((g) => [g.date, g])), [gigs]);
   if (!gigs) return null;
@@ -15,6 +16,8 @@ export default function Month({ onError }) {
   const upcoming = gigs.filter((g) => g.date >= today && g.status !== 'cancelada');
   const withApps = upcoming.filter((g) => g.status === 'abierta' && g.applicants.length > 0);
   const gig = byDate[picked];
+  const bookedOn = (date) => bookings.filter((b) => b.date === date);
+  const dayBookings = bookedOn(picked);
   const confirm = (djId) => api(`/admin/gigs/${gig.id}/dj`, 'PUT', { djId }).then(reload).catch(onError);
   return (
     <>
@@ -23,11 +26,20 @@ export default function Month({ onError }) {
       <Calendar lang="es-AR" start={upcoming[0]?.date || today} value={picked} onPick={setPicked}
         day={(date) => {
           const g = byDate[date];
-          const cls = g ? `${g.status}${g.status === 'abierta' && g.applicants.length ? ' withapps' : ''}${g.fromTerranea ? ' terranea' : ''}` : '';
-          return { disabled: false, className: cls, mark: g?.status === 'abierta', title: g ? `${g.status}${g.applicants.length ? ` · ${g.applicants.length} postulados` : ''}` : undefined };
+          const bk = bookedOn(date);
+          const cls = !g && bk.length ? `booked${bk.some((b) => b.status === 'confirmada') ? ' confirmed' : ''}` : g ? `${g.status}${g.status === 'abierta' && g.applicants.length ? ' withapps' : ''}${g.fromTerranea ? ' terranea' : ''}` : '';
+          return { disabled: false, className: cls, mark: g?.status === 'abierta' || (!g && bk.length > 0), title: g ? `${g.status}${g.applicants.length ? ` · ${g.applicants.length} postulados` : ''}` : undefined };
         }} />
       <p className="legend legend-cal"><span className="sw open" />Abierta <span className="sw withapps" />Con postulados <span className="sw covered" />Cubierta <span className="sw cancel" />Cancelada</p>
-      {picked && !gig && <p className="hint">No hay fecha cargada el {longDate(picked)}. Podés agregarla desde la pestaña Fechas.</p>}
+      {picked && !gig && !dayBookings.length && <p className="hint">No hay nada cargado el {longDate(picked)}. Podés agregar una fecha o una reserva desde sus pestañas.</p>}
+      {dayBookings.map((b) => (
+        <article key={b.id} className="panel">
+          <h3 className="date">{longDate(b.date)}</h3>
+          <p className="tags">{timeRange(b.start, b.end)} · Reserva {b.status === 'confirmada' ? 'confirmada' : 'pendiente'} de {b.company}</p>
+          <p>{[b.place, b.guests ? `${b.guests} invitados` : ''].filter(Boolean).join(' · ')}</p>
+          {b.dj && <p className="ok">DJ: <strong>{b.dj.name}</strong></p>}
+        </article>
+      ))}
       {gig && (
         <article className="panel gig">
           <div className="gig-head"><h3 className="date">{longDate(gig.date)}</h3><span className={`badge ${gig.status}`}>{gig.status === 'abierta' ? 'Abierta' : gig.status === 'cubierta' ? 'Cubierta' : 'Cancelada'}</span></div>

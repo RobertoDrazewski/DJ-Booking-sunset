@@ -5,7 +5,7 @@ import { all, get, run } from './db.js';
 export const pushEnabled = Boolean(env.vapidPublic && env.vapidPrivate);
 if (pushEnabled) webpush.setVapidDetails(env.vapidSubject, env.vapidPublic, env.vapidPrivate);
 
-export const unseen = () => get('SELECT COUNT(*) AS n FROM djs WHERE seen = 0').n;
+export const unseen = () => get('SELECT COUNT(*) AS n FROM djs WHERE seen = 0').n + get("SELECT COUNT(*) AS n FROM bookings WHERE seen = 0 AND status IN ('pendiente','desplazada')").n;
 
 /** Envía un aviso a todos los celulares y navegadores suscriptos. Devuelve cuántos lo recibieron. */
 async function broadcast(payload) {
@@ -44,4 +44,14 @@ export function notifyApplication(djName, date) {
 /** Terranea canceló una fecha que estaba pedida. */
 export function notifyGigCancelled(date, place, hadDj) {
   broadcast({ title: 'Fecha cancelada por Terranea', body: `${date}${place ? ` · ${place}` : ''}.${hadDj ? ' Tenía un DJ confirmado: avisale.' : ''}`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
+
+/** Llegó una reserva de un cliente por la web. */
+export function notifyNewBooking(company, date) {
+  broadcast({ title: 'Nueva reserva de evento', body: `${company} pide DJ para el ${date}.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
+
+/** Terranea pidió un día que tenía una reserva pendiente: la reserva queda desplazada. */
+export function notifyDisplaced(company, date) {
+  broadcast({ title: 'Reserva desplazada por Terranea', body: `${company} (${date}) quedó desplazada: avisale para ofrecerle otra fecha.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
 }
