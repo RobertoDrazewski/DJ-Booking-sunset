@@ -145,6 +145,7 @@ export default {
     home: 'Volver al inicio',
   },
   install: 'Instalar la app',
+  sound: 'Música',
   adminAccess: 'Acceso administrador',
   footer: 'Organización de eventos en Mendoza, Argentina.',
 };

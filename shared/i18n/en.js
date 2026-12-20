@@ -145,6 +145,7 @@ export default {
     home: 'Back to home',
   },
   install: 'Install the app',
+  sound: 'Music',
   adminAccess: 'Admin access',
   footer: 'Events company in Mendoza, Argentina.',
 };

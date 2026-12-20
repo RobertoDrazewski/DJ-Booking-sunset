@@ -9,6 +9,7 @@ import Icon from '../components/Icon.jsx';
 import Instagram from '../components/Instagram.jsx';
 import Wave from '../components/Wave.jsx';
 import BookEvent from './BookEvent.jsx';
+import Sound from '../components/Sound.jsx';
 import { useT } from '../i18n/index.jsx';
 
 const join = () => go('/sumarme');
@@ -136,6 +137,7 @@ export default function Home() {
   return (
     <>
       <Header />
+      <Sound />
       <section className="hero">
         <div className="wrap hero-body">
           <img className="emblem" src="/img/isotipo.png" alt="" width="422" height="305" />

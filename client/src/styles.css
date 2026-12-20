@@ -355,3 +355,11 @@ select { width: 100%; }
 .cal-grid button.booked.confirmed:not([aria-pressed='true']) { border-style: solid; background: #2a191c; }
 .sh-head .brand { display: inline-flex; align-items: center; gap: 10px; }
 .sh-head .brand img { height: 30px; width: auto; }
+
+/* Parlante transparente de la portada: apagado de entrada, se funde con el fondo */
+.sound { position: absolute; right: 14px; top: 76px; z-index: 5; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); background: rgba(9,8,7,.12); color: #fff; backdrop-filter: blur(6px); cursor: pointer; transition: background .25s, border-color .25s; -webkit-tap-highlight-color: transparent; }
+.sound:hover, .sound:focus-visible { background: rgba(255,255,255,.16); }
+.sound.on { border-color: var(--terra); color: var(--terra); }
+.sound.on::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(207,148,121,.55); animation: sound-pulse 2.4s ease-out infinite; pointer-events: none; }
+@keyframes sound-pulse { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sound.on::after { animation: none; } }
