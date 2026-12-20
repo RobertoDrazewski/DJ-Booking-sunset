@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BRAND } from '@shared/constants.js';
 import { api } from '../api.js';
 import Install from '../components/Install.jsx';
+import Accesos from './Accesos.jsx';
 import Alerts from './Alerts.jsx';
 import Djs from './Djs.jsx';
 import Gigs from './Gigs.jsx';
@@ -18,7 +19,8 @@ export default function Admin() {
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
   const [unseen, setUnseen] = useState(0);
-  useEffect(() => { api('/admin/unseen').then((r) => { setAuth(true); setUnseen(r.count); }).catch(() => setAuth(false)); }, []);
+  const [role, setRole] = useState('manager');
+  useEffect(() => { api('/admin/unseen').then((r) => { setAuth(true); setUnseen(r.count); api('/admin/me').then((m) => setRole(m.role)).catch(() => {}); }).catch(() => setAuth(false)); }, []);
   // El número en el ícono de la app instalada.
   useEffect(() => {
     if (!auth) return;
@@ -33,7 +35,7 @@ export default function Admin() {
 
   async function login(e) {
     e.preventDefault();
-    try { await api('/admin/login', 'POST', { user, password: pass }); setPass(''); setError(''); setAuth(true); api('/admin/unseen').then((r) => setUnseen(r.count)).catch(() => {}); } catch (err) {
+    try { await api('/admin/login', 'POST', { user, password: pass }); setPass(''); setError(''); setAuth(true); api('/admin/unseen').then((r) => setUnseen(r.count)).catch(() => {}); api('/admin/me').then((m) => setRole(m.role)).catch(() => {}); } catch (err) {
       setError(err.status === 429 ? 'Demasiados intentos. Probá en unos minutos.' : 'Usuario o clave incorrectos.');
     }
   }
@@ -65,10 +67,10 @@ export default function Admin() {
       </header>
       <main className="wrap narrow">
         <Alerts />
-        {tab === 'month' ? <Month onError={onError} /> : tab === 'gigs' ? <Gigs onError={onError} /> : tab === 'numbers' ? <Numbers onError={onError} /> : tab === 'visits' ? <Visits onError={onError} /> : <Djs onError={onError} onSeen={seen} />}
+        {tab === 'accesos' && role === 'super' ? <Accesos onError={onError} /> : tab === 'month' ? <Month onError={onError} /> : tab === 'gigs' ? <Gigs onError={onError} /> : tab === 'numbers' ? <Numbers onError={onError} /> : tab === 'visits' ? <Visits onError={onError} /> : <Djs onError={onError} onSeen={seen} />}
       </main>
       <nav className="tabs">
-        {TABS.map(([k, label]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); window.scrollTo(0, 0); }}>{label}{k === 'djs' && unseen > 0 && <b className="count">{unseen}</b>}</button>)}
+        {(role === 'super' ? [...TABS, ['accesos', 'Accesos']] : TABS).map(([k, label]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); window.scrollTo(0, 0); }}>{label}{k === 'djs' && unseen > 0 && <b className="count">{unseen}</b>}</button>)}
       </nav>
     </div>
   );

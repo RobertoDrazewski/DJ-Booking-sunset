@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { eventHours, todayISO } from '../../shared/constants.js';
 import { env } from './config.js';
-import { login, logout, requireAdmin } from './auth.js';
+import { hashPassword, login, logout, requireAdmin, requireSuper } from './auth.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
 import { pushEnabled, pushTest, unseen } from './push.js';
 import { gigSchema, isoDate } from './validation.js';
@@ -15,6 +15,30 @@ api.use(requireAdmin);
 
 const id = (req) => Number(req.params.id) || 0;
 const notFound = (res) => res.status(404).json({ error: 'not_found' });
+
+api.get('/me', (req, res) => res.json(req.admin));
+
+// Accesos al panel: solo el super admin los crea y los borra. Los encargados ven todo lo demás.
+const userSchema = z.object({
+  user: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,30}$/),
+  password: z.string().min(10).max(100),
+});
+api.get('/users', requireSuper, (_req, res) => res.json(all('SELECT id, user, created_at AS createdAt FROM admin_users ORDER BY id')));
+api.post('/users', requireSuper, (req, res) => {
+  const u = userSchema.parse(req.body);
+  if (u.user === env.adminUser || get('SELECT 1 AS x FROM admin_users WHERE user = ?', u.user)) return res.status(409).json({ error: 'exists' });
+  run('INSERT INTO admin_users (user, password) VALUES (?, ?)', u.user, hashPassword(u.password));
+  res.status(201).json({ ok: true });
+});
+api.put('/users/:id/password', requireSuper, (req, res) => {
+  const password = userSchema.shape.password.parse(req.body?.password);
+  if (!run('UPDATE admin_users SET password = ? WHERE id = ?', hashPassword(password), id(req)).changes) return notFound(res);
+  res.json({ ok: true });
+});
+api.delete('/users/:id', requireSuper, (req, res) => {
+  if (!run('DELETE FROM admin_users WHERE id = ?', id(req)).changes) return notFound(res);
+  res.json({ ok: true });
+});
 
 api.get('/djs', (_req, res) => res.json(all(`
   SELECT d.id, d.created_at AS createdAt, d.name, d.email, d.phone, d.instagram, d.styles, d.bio, d.power_w AS powerW, d.speakers, d.mixer,

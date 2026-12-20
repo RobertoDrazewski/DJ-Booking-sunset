@@ -5,7 +5,7 @@ import { eventHours, todayISO } from '../../shared/constants.js';
 import { isAdmin, same } from './auth.js';
 import { env } from './config.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
-import { notifyNewDj } from './push.js';
+import { notifyApplication, notifyNewDj } from './push.js';
 import { applySchema, djSchema } from './validation.js';
 
 const api = express.Router();
@@ -94,12 +94,12 @@ api.get('/gigs', (_req, res) => {
 
 api.post('/gigs/:id/apply', applyLimit, (req, res) => {
   const { email, code } = applySchema.parse(req.body);
-  const dj = get('SELECT id, code FROM djs WHERE email = ?', email);
+  const dj = get('SELECT id, name, code FROM djs WHERE email = ?', email);
   if (!dj || !same(dj.code, code)) return res.status(403).json({ error: 'credentials' });
   const gig = get('SELECT id, date, status FROM gigs WHERE id = ?', Number(req.params.id) || 0);
   if (!gig || gig.date < todayISO() || gig.status === 'cancelada') return res.status(404).json({ error: 'not_found' });
   if (gig.status !== 'abierta') return res.status(409).json({ error: 'closed' });
-  run('INSERT OR IGNORE INTO applications (gig_id, dj_id) VALUES (?, ?)', gig.id, dj.id);
+  if (run('INSERT OR IGNORE INTO applications (gig_id, dj_id) VALUES (?, ?)', gig.id, dj.id).changes) notifyApplication(dj.name, gig.date);
   res.json({ ok: true });
 });
 

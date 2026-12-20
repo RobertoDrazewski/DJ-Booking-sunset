@@ -3,7 +3,7 @@ import express from 'express';
 import { z } from 'zod';
 import { env } from './config.js';
 import { get, run } from './db.js';
-import { notifyNewGig } from './push.js';
+import { notifyGigCancelled, notifyNewGig } from './push.js';
 import { isoDate } from './validation.js';
 
 const api = express.Router();
@@ -51,7 +51,10 @@ api.post('/request', (req, res) => {
 
 // Terranea cancela el evento o ya no necesita DJ: la fecha se cancela (si había DJ confirmado, se lo conserva).
 api.delete('/request/:ref', (req, res) => {
-  run("UPDATE gigs SET status = 'cancelada' WHERE ext_ref = ?", String(req.params.ref).slice(0, 60));
+  const ref = String(req.params.ref).slice(0, 60);
+  const g = get('SELECT date, place, status, dj_id AS djId FROM gigs WHERE ext_ref = ?', ref);
+  run("UPDATE gigs SET status = 'cancelada' WHERE ext_ref = ?", ref);
+  if (g && g.status !== 'cancelada') notifyGigCancelled(g.date, g.place, Boolean(g.djId));
   res.json({ ok: true });
 });
 

@@ -35,3 +35,13 @@ export function notifyNewGig(date, place) {
 }
 
 export const pushTest = () => broadcast({ title: 'Avisos activados', body: 'Así te va a llegar cada alta de DJ.', badge: unseen(), url: '/admin' });
+
+/** Un DJ se postuló a una fecha. */
+export function notifyApplication(djName, date) {
+  broadcast({ title: 'Nueva postulación', body: `${djName} se postuló para el ${date}.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
+
+/** Terranea canceló una fecha que estaba pedida. */
+export function notifyGigCancelled(date, place, hadDj) {
+  broadcast({ title: 'Fecha cancelada por Terranea', body: `${date}${place ? ` · ${place}` : ''}.${hadDj ? ' Tenía un DJ confirmado: avisale.' : ''}`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
