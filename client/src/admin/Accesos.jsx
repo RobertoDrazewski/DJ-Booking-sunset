@@ -36,7 +36,7 @@ export default function Accesos({ onError }) {
   return (
     <>
       <h1 className="small">Accesos</h1>
-      <p className="hint">Las personas con acceso ven y manejan todo el panel, menos esta sección.</p>
+      <p className="hint">Cada persona con acceso ve y maneja todo el panel, salvo esta sección.</p>
       <form className="panel" onSubmit={add}>
         <h3>Nuevo acceso</h3>
         <label>Usuario<input autoCapitalize="none" autoComplete="off" value={f.user} onChange={set('user')} required /></label>

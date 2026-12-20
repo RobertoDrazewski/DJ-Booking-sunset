@@ -34,6 +34,8 @@ if (existsSync(indexFile)) {
   // El panel se instala como su propia app (otro manifiesto, abre en /admin).
   const adminHtml = html.replace('/manifest.webmanifest', '/admin.webmanifest');
   app.use(express.static(env.clientDist, { index: false }));
+  // Un archivo de /assets que no existe no puede devolver la página: los caches lo guardarían como si fuera el script.
+  app.use('/assets', (_req, res) => res.status(404).end());
   app.get('/{*splat}', (req, res) => res.type('html').send(req.path === '/admin' || req.path.startsWith('/admin/') ? adminHtml : html));
 }
 
