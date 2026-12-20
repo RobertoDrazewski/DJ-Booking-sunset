@@ -4,7 +4,7 @@ export default {
   nav: { join: 'Join' },
   hero: {
     title: 'From the Mendoza underground to the private sunset',
-    tagline: 'Summer season, January to March, by the lagoon',
+    tagline: 'Private DJ events at an estate in Maipú, Mendoza',
     lead: 'We are a production company from the Mendoza underground, building our DJ roster for events from 2027 onwards. Join and apply to the open dates: you will see each event’s rate before you apply.',
     cta: 'I want to join',
     dates: 'See the dates',
@@ -16,7 +16,7 @@ export default {
   },
   pitch: {
     title: 'A scene that deserves a good stage',
-    text: 'We are a small production company and we believe the talent of the Mendoza underground deserves a well-kept venue and fair treatment. We run private sunsets from January to March on the lagoon stage of a finca in Maipú. Once you sign up you join our roster of Mendoza DJs and apply to the dates that suit you, with the rate shown before you decide.',
+    text: 'We are a small production company and we believe the talent of the Mendoza underground deserves a well-kept venue and fair treatment. We run private sunsets and events on the lagoon stage of a finca in Maipú. Once you sign up you join our roster of Mendoza DJs and apply to the dates that suit you, with the rate shown before you decide.',
     finca: 'Visit Terranea Casa Rural',
   },
   gear: {
@@ -38,7 +38,8 @@ export default {
   },
   book: {
     title: 'Hire a DJ for your event',
-    lead: 'Companies, venues and private clients: choose the date, tell us the place and the number of guests, and we will reply with a proposal. Requests from Terranea Casa Rural take priority on the calendar.',
+    lead: 'Companies, venues and private clients: choose the date, tell us the place and the number of guests, and we will reply with a proposal.',
+    rights: 'Our events are private and by invitation. If your event is open to the public or ticketed, copyright fees (SADAIC) are the organiser’s responsibility.',
     cta: 'Hire a DJ',
     legend: ['Available', 'Fully booked'],
     pick: 'Choose an available date on the calendar.',
@@ -65,8 +66,8 @@ export default {
   },
   gigs: {
     title: 'Sunset calendar',
-    lead: 'These are the season’s dates. Apply for the ones you like and, if you are chosen, we will contact you.',
-    empty: 'We will publish the season’s dates in this calendar soon.',
+    lead: 'These are the open dates. Apply for the ones you like and, if you are chosen, we will contact you.',
+    empty: 'We will publish the open dates in this calendar soon.',
     status: { abierta: 'Open', cubierta: 'Filled' },
     apply: 'Apply',
     applyLead: 'Enter the email you signed up with and your DJ code.',

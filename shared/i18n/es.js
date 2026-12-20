@@ -4,7 +4,7 @@ export default {
   nav: { join: 'Sumarme' },
   hero: {
     title: 'Del under mendocino al sunset privado',
-    tagline: 'Temporada de verano, de enero a marzo, junto a la laguna',
+    tagline: 'Eventos privados con DJ en una finca de Maipú, Mendoza',
     lead: 'Somos una productora del under mendocino y estamos armando nuestra cartera de DJs para eventos del 2027 en adelante. Sumate y postulate a las fechas abiertas: vas a ver la tarifa de cada evento antes de postularte.',
     cta: 'Quiero sumarme',
     dates: 'Ver las fechas',
@@ -16,7 +16,7 @@ export default {
   },
   pitch: {
     title: 'Una escena que merece buen escenario',
-    text: 'Somos una pequeña productora y creemos que el talento del under mendocino merece un lugar cuidado y un trato justo. Organizamos sunsets privados de enero a marzo, sobre la tarima de la laguna de una finca en Maipú. Al registrarte pasás a formar parte de nuestra cartera de DJs de Mendoza y te postulás a las fechas que te convengan, con la tarifa a la vista antes de decidir.',
+    text: 'Somos una pequeña productora y creemos que el talento del under mendocino merece un lugar cuidado y un trato justo. Organizamos sunsets y eventos privados sobre la tarima de la laguna de una finca en Maipú. Al registrarte pasás a formar parte de nuestra cartera de DJs de Mendoza y te postulás a las fechas que te convengan, con la tarifa a la vista antes de decidir.',
     finca: 'Conocer Terranea Casa Rural',
   },
   gear: {
@@ -38,7 +38,8 @@ export default {
   },
   book: {
     title: 'Contrate un DJ para su evento',
-    lead: 'Empresas, salones y particulares: elija la fecha, indique el lugar y la cantidad de invitados, y le respondemos con la propuesta. Los pedidos de Terranea Casa Rural tienen prioridad en el calendario.',
+    lead: 'Empresas, salones y particulares: elija la fecha, indique el lugar y la cantidad de invitados, y le respondemos con la propuesta.',
+    rights: 'Nuestros eventos son privados y por invitación. Si su evento es abierto al público o con entrada paga, los derechos de autor (SADAIC) corren por cuenta del organizador.',
     cta: 'Contratar un DJ',
     legend: ['Disponible', 'Sin lugar'],
     pick: 'Elija una fecha disponible en el calendario.',
@@ -65,8 +66,8 @@ export default {
   },
   gigs: {
     title: 'Calendario de sunsets',
-    lead: 'Estas son las fechas de la temporada. Postulate a las que te interesen y, si resultás elegido, te contactamos.',
-    empty: 'Pronto publicaremos las fechas de la temporada en este calendario.',
+    lead: 'Estas son las fechas abiertas. Postulate a las que te interesen y, si resultás elegido, te contactamos.',
+    empty: 'Pronto publicaremos las fechas abiertas en este calendario.',
     status: { abierta: 'Abierta', cubierta: 'Cubierta' },
     apply: 'Postularme',
     applyLead: 'Ingresá el correo con el que te registraste y tu código de DJ.',

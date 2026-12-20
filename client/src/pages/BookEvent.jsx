@@ -66,6 +66,7 @@ export default function BookEvent() {
     <section id="evento" className="wrap narrow-sec">
       <h2>{b.title}</h2>
       <p className="sec-lead">{b.lead}</p>
+      <p className="hint center-text">{b.rights}</p>
       <form className="book-form" onSubmit={send} noValidate lang={lang}>
         <Calendar lang={lang} start={today} value={date} onPick={(d) => { setDate(d); setErrors((s) => ({ ...s, date: '' })); }}
           day={(d) => { const full = d < today || taken(d); return { disabled: full, className: full ? '' : 'abierta', mark: !full, title: full ? b.legend[1] : b.legend[0] }; }} />
