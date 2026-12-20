@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FINCA_URL, hoursLabel, longDate, money, timeRange, todayISO } from '@shared/constants.js';
+import { BRAND, FINCA_URL, hoursLabel, longDate, money, timeRange, todayISO } from '@shared/constants.js';
 import { go } from '../App.jsx';
 import { api, store } from '../api.js';
 import Calendar from '../components/Calendar.jsx';
@@ -141,6 +141,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-body">
           <img className="emblem" src="/img/isotipo.png" alt="" width="422" height="305" />
+          <p className="brand-name">{BRAND}</p>
           <h1>{t.hero.title}</h1>
           <p className="tagline">{t.hero.tagline}</p>
           <p className="lead">{t.hero.lead}</p>

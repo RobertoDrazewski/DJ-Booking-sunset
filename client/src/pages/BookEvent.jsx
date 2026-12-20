@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { longDate, todayISO } from '@shared/constants.js';
+import { isBlockedDate, longDate, todayISO } from '@shared/constants.js';
 import { api, useConfig } from '../api.js';
 import Calendar from '../components/Calendar.jsx';
 import Captcha from '../components/Captcha.jsx';
@@ -24,7 +24,7 @@ export default function BookEvent() {
   const load = useCallback(() => api('/booking/availability').then(setAvail).catch(() => setAvail({ capacity: 1, days: {}, terranea: [] })), []);
   useEffect(() => { load(); }, [load]);
   const today = todayISO();
-  const taken = useMemo(() => (date) => (avail?.days[date] || 0) >= (avail?.capacity || 1), [avail]);
+  const taken = useMemo(() => (date) => isBlockedDate(date) || (avail?.days[date] || 0) >= (avail?.capacity || 1), [avail]);
   if (!avail) return null;
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const bad = (k) => errors[k] && <span className="error" role="alert">{errors[k]}</span>;

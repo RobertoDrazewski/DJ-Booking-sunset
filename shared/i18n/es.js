@@ -5,11 +5,11 @@ export default {
   hero: {
     title: 'Del under mendocino al sunset privado',
     tagline: 'Temporada de verano, de enero a marzo, junto a la laguna',
-    lead: 'Somos una pequeña productora y queremos que el under de Mendoza suene en un lugar a su altura. Sumate a nuestra cartera de DJs y postulate a las fechas del verano: vas a ver la tarifa de cada evento antes de postularte.',
+    lead: 'Somos una productora del under mendocino y estamos armando nuestra cartera de DJs para eventos del 2027 en adelante. Sumate y postulate a las fechas abiertas: vas a ver la tarifa de cada evento antes de postularte.',
     cta: 'Quiero sumarme',
     dates: 'Ver las fechas',
     facts: [
-      ['calendar', 'Temporada de verano', 'Fechas de enero a marzo de 2027.'],
+      ['calendar', 'Eventos desde 2027', 'Fechas abiertas de 2027 en adelante, excepto diciembre.'],
       ['finca', 'Una sola sede', 'Todos los eventos son en una finca de Maipú.'],
       ['wave', 'Pago por hora', 'Tarifa informada en cada fecha, antes de postularte.'],
     ],

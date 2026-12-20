@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import { eventHours, todayISO } from '../../shared/constants.js';
+import { eventHours, isBlockedDate, todayISO } from '../../shared/constants.js';
 import { isAdmin, same } from './auth.js';
 import { env } from './config.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
@@ -116,6 +116,7 @@ api.post('/booking', bookingLimit, captcha, (req, res) => {
   const b = bookingSchema.parse(req.body);
   if (b.website) return res.status(201).json({ ok: true }); // un bot: se simula y no se guarda
   if (b.date < todayISO()) return res.status(400).json({ error: 'invalid', fields: { date: ['past'] } });
+  if (isBlockedDate(b.date)) return res.status(409).json({ error: 'date_full' });
   if (eventsOn(b.date) >= capacity() || (b.venue === 'terranea' && terraneaOn(b.date))) return res.status(409).json({ error: 'date_full' });
   const dup = get("SELECT 1 AS x FROM bookings WHERE email = ? AND date = ? AND status IN ('pendiente','confirmada')", b.email, b.date);
   if (dup) return res.status(409).json({ error: 'duplicate' });

@@ -5,11 +5,11 @@ export default {
   hero: {
     title: 'From the Mendoza underground to the private sunset',
     tagline: 'Summer season, January to March, by the lagoon',
-    lead: 'We are a small production company and we want the Mendoza underground to sound in a place that does it justice. Join our roster and apply to the summer dates: you will see each event’s rate before you apply.',
+    lead: 'We are a production company from the Mendoza underground, building our DJ roster for events from 2027 onwards. Join and apply to the open dates: you will see each event’s rate before you apply.',
     cta: 'I want to join',
     dates: 'See the dates',
     facts: [
-      ['calendar', 'Summer season', 'Dates from January to March 2027.'],
+      ['calendar', 'Events from 2027', 'Open dates from 2027 onwards, except December.'],
       ['finca', 'One venue', 'Every event takes place at a finca in Maipú.'],
       ['wave', 'Paid by the hour', 'The rate is shown on each date, before you apply.'],
     ],

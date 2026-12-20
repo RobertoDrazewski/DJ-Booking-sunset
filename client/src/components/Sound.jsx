@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Volume2, VolumeX } from 'lucide-react';
+import { attach, levels } from '../audioLevel.js';
 import { useT } from '../i18n/index.jsx';
 
 const VOLUME = 0.45;
@@ -34,11 +35,12 @@ export default function Sound() {
     if (!a) return;
     if (on) {
       setOn(false);
+      levels.active = false;
       clearInterval(fade.current);
       if (editable(a)) { to(0, () => a.pause()); setTimeout(() => { if (!onRef.current) a.pause(); }, 1200); } else a.pause();
       return;
     }
-    try { clearInterval(fade.current); a.volume = 0; await a.play(); setOn(true); to(VOLUME); } catch { setOn(false); }
+    try { attach(a); clearInterval(fade.current); a.volume = 0; await a.play(); setOn(true); levels.active = true; to(VOLUME); } catch { setOn(false); }
   };
 
   useEffect(() => {

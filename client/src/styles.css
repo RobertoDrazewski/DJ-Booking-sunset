@@ -43,6 +43,7 @@ button:disabled { cursor: default; opacity: .4; }
 .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding-top: 72px; text-align: center; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(9,8,7,.45), rgba(9,8,7,.2) 18%, rgba(9,8,7,.68) 48%, rgba(9,8,7,.82) 72%, var(--bg) 96%), url(/img/portada.jpg) center 30% / cover; }
 .hero-body { width: 100%; }
+.brand-name { margin: 0 0 18px; text-align: center; font-weight: 700; font-size: clamp(1.05rem, 4.2vw, 1.35rem); letter-spacing: .06em; color: var(--terra, #e0a080); }
 .emblem { display: block; width: clamp(170px, 48vw, 230px); height: auto; margin: 0 auto 4px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.6)); }
 .hero h1 { font-weight: 400; font-size: clamp(3.2rem, 14.5vw, 7.5rem); line-height: 1.12; letter-spacing: -.045em; margin: 0; padding-bottom: .12em; }
 .tagline { font: 300 clamp(1.25rem, 5.4vw, 2rem)/1.35 var(--display); color: #f3e3da; max-width: 24em; margin: 0 auto .8em; text-wrap: balance; }

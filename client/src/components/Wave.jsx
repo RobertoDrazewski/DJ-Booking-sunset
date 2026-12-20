@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { levels, sample } from '../audioLevel.js';
 
 // Tres líneas de frecuencia, simétricas respecto del centro.
 const LINES = [
-  { alpha: 1, width: 1.6, amp: 1, freq: 1, speed: 1 },
-  { alpha: 0.45, width: 1, amp: 0.7, freq: 1.45, speed: -0.7 },
-  { alpha: 0.25, width: 1, amp: 0.45, freq: 2.1, speed: 1.35 },
+  { alpha: 1, width: 1.6, amp: 1, freq: 1, speed: 1, band: 'bass' },
+  { alpha: 0.45, width: 1, amp: 0.7, freq: 1.45, speed: -0.7, band: 'mid' },
+  { alpha: 0.25, width: 1, amp: 0.45, freq: 2.1, speed: 1.35, band: 'high' },
 ];
 
 export default function Wave() {
@@ -13,15 +14,20 @@ export default function Wave() {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, grad, frame = 0, visible = true;
+    let w = 0, h = 0, grad, frame = 0, visible = true, mix = 0;
 
     const draw = (ms) => {
       const time = ms / 1000;
+      sample();
+      mix += ((levels.active ? 1 : 0) - mix) * 0.08; // pasa suave de la animación libre a la que sigue la música
+      const pulse = levels.bass;
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = grad;
       for (const l of LINES) {
-        ctx.globalAlpha = l.alpha;
-        ctx.lineWidth = l.width;
+        const hit = levels[l.band];
+        const gain = (1 - mix) + mix * (0.18 + 1.25 * hit);
+        ctx.globalAlpha = Math.min(1, l.alpha * ((1 - mix) + mix * (0.7 + 0.6 * hit)));
+        ctx.lineWidth = l.width * (1 + mix * pulse * 0.9);
         ctx.beginPath();
         for (let x = 0; x <= w + 2; x += 2) {
           const p = x / w - 0.5;
@@ -30,7 +36,7 @@ export default function Wave() {
           const y = Math.sin(p * 46 * l.freq + time * 2.2 * l.speed) * 0.6
             + Math.sin(p * 91 * l.freq - time * 1.3 * l.speed) * 0.25
             + Math.sin(p * 17 * l.freq + time * 0.8) * 0.15;
-          const py = h / 2 + y * envelope * beat * l.amp * (h / 2 - 3);
+          const py = h / 2 + y * envelope * (beat * (1 - mix) + mix) * gain * l.amp * (h / 2 - 3);
           if (x) ctx.lineTo(x, py); else ctx.moveTo(x, py);
         }
         ctx.stroke();
