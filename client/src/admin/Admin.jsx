@@ -84,7 +84,7 @@ export default function Admin() {
   return (
     <div className="admin shell">
       <header className="sh-head">
-        <span className="brand">{BRAND}</span>
+        <span className="brand"><img src="/img/isotipo.png" alt="" height="30" />{BRAND}</span>
         <ClockWeather weather={weather} />
         <div className="sh-actions">
           <Install />
