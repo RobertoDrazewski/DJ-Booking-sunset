@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { hoursLabel, longDate, money, timeRange, todayISO } from '@shared/constants.js';
 import { api } from '../api.js';
 
-const blank = { date: '', start: '19:00', end: '23:00', note: '', rate: '' };
+const blank = { date: '', start: '19:00', end: '23:00', note: '', place: '', people: '', rate: '' };
 
 function GigForm({ initial, done, onError }) {
   const [g, setG] = useState(initial);
@@ -13,7 +13,7 @@ function GigForm({ initial, done, onError }) {
     if (!g.date) return window.alert('Elegí la fecha.');
     if (g.start === g.end) return window.alert('El horario de inicio y de fin no pueden ser iguales.');
     setBusy(true);
-    const body = { date: g.date, start: g.start, end: g.end, note: g.note, rate: g.rate === '' ? null : Number(g.rate) };
+    const body = { date: g.date, start: g.start, end: g.end, note: g.note, place: g.place, people: g.people === '' ? null : Number(g.people), rate: g.rate === '' ? null : Number(g.rate) };
     try { await api(`/admin/gigs${g.id ? `/${g.id}` : ''}`, g.id ? 'PUT' : 'POST', body); done(true); } catch (err) { setBusy(false); onError(err); }
   }
   return (
@@ -25,6 +25,8 @@ function GigForm({ initial, done, onError }) {
         <label>Hasta<input type="time" value={g.end} onChange={set('end')} /></label>
       </div>
       <p className="hint">Solo se paga este horario. El armado y la prueba de sonido no se computan.</p>
+      <label>Lugar (opcional)<input maxLength={160} value={g.place} onChange={set('place')} /></label>
+      <label>Cantidad de personas (opcional)<input type="number" inputMode="numeric" min="0" value={g.people} onChange={set('people')} /></label>
       <label>Nota (opcional)<input maxLength={200} value={g.note} onChange={set('note')} /></label>
       <label>Tarifa por hora de esta fecha (opcional)<input type="number" inputMode="numeric" min="0" placeholder="Usa la tarifa general" value={g.rate} onChange={set('rate')} /></label>
       <div className="actions"><button type="button" className="btn ghost" onClick={() => done(false)}>Cancelar</button><button type="submit" className="btn" disabled={busy}>Guardar</button></div>
@@ -36,12 +38,13 @@ function Gig({ g, reload, edit, onError }) {
   const run = (p) => p.then(reload).catch(onError);
   const confirm = (id) => run(api(`/admin/gigs/${g.id}/dj`, 'PUT', { djId: id }));
   const remove = () => window.confirm(`¿Eliminar la fecha del ${g.date}? Se borran también sus postulaciones.`) && run(api(`/admin/gigs/${g.id}`, 'DELETE'));
-  const cancel = () => run(api(`/admin/gigs/${g.id}`, 'PUT', { date: g.date, start: g.start, end: g.end, note: g.note, rate: g.rateOverride, status: g.status === 'cancelada' ? 'abierta' : 'cancelada' }));
+  const cancel = () => run(api(`/admin/gigs/${g.id}`, 'PUT', { date: g.date, start: g.start, end: g.end, note: g.note, place: g.place, people: g.people, rate: g.rateOverride, status: g.status === 'cancelada' ? 'abierta' : 'cancelada' }));
   return (
     <article className="panel gig">
       <div className="gig-head"><h3 className="date">{longDate(g.date)}</h3><span className={`badge ${g.status}`}>{g.status === 'abierta' ? 'Abierta' : g.status === 'cubierta' ? 'Cubierta' : 'Cancelada'}</span></div>
       <p className="tags">{timeRange(g.start, g.end)} · {hoursLabel(g.hours)}</p>
       {g.note && <p>{g.note}</p>}
+      {(g.place || g.people != null) && <p className="hint">{[g.place, g.people != null ? `${g.people} personas` : ''].filter(Boolean).join(' · ')}{g.fromTerranea ? ' · pedido por Terranea' : ''}</p>}
       <p>{g.rate ? <>{money(g.rate)} por hora · <strong>{money(g.total)}</strong> en total{g.rateOverride ? ' (tarifa propia)' : ''}</> : <span className="hint">Sin tarifa definida.</span>}</p>
       {g.dj && (
         <p className="ok">Confirmado: <strong>{g.dj.name}</strong> · <a href={`tel:${g.dj.phone.replace(/[^\d+]/g, '')}`}>{g.dj.phone}</a>{' '}
@@ -81,7 +84,7 @@ export default function Gigs({ onError }) {
   const today = todayISO();
   const upcoming = gigs.filter((g) => g.date >= today);
   const past = gigs.filter((g) => g.date < today);
-  const edit = (g) => setForm({ id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, rate: g.rateOverride ?? '' });
+  const edit = (g) => setForm({ id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, place: g.place || '', people: g.people ?? '', rate: g.rateOverride ?? '' });
   return (
     <>
       <h1 className="small">Fechas de sunsets</h1>

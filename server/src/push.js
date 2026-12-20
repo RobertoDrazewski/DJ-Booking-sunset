@@ -29,4 +29,9 @@ export function notifyNewDj(name) {
   broadcast({ title: 'Nuevo DJ dado de alta', body: `${name} se registró.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
 }
 
+/** Aviso de una solicitud de DJ que llega desde Terranea. */
+export function notifyNewGig(date, place) {
+  broadcast({ title: 'Nueva fecha pedida por Terranea', body: `${date}${place ? ` · ${place}` : ''}. Ya está abierta para postulaciones.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
+
 export const pushTest = () => broadcast({ title: 'Avisos activados', body: 'Así te va a llegar cada alta de DJ.', badge: unseen(), url: '/admin' });

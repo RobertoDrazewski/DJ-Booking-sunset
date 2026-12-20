@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { eventHours, todayISO } from '../../shared/constants.js';
@@ -39,6 +39,21 @@ function jpeg(dataUrl) {
   return b.length > 1000 && b.length <= 650_000 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null;
 }
 
+// Estadísticas propias, sin cookies ni datos personales: el visitante es un código que cambia cada día.
+const EVENTS = new Set(['visit', 'signup', 'instagram', 'finca']);
+api.post('/m', (req, res) => {
+  res.sendStatus(204);
+  const ua = String(req.headers['user-agent'] || '');
+  if (!ua || /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget/i.test(ua)) return;
+  const event = String(req.body?.e || '');
+  if (!EVENTS.has(event)) return;
+  const day = todayISO();
+  const visitor = createHash('sha256').update(`${day}|${req.ip}|${ua}|${env.sessionSecret}`).digest('hex').slice(0, 16);
+  const clean = (v, n) => String(v || '').replace(/[^\w-]/g, '').slice(0, n) || null;
+  const origin = ['directo', 'instagram', 'google', 'whatsapp', 'facebook', 'terranea', 'otro'].includes(req.body?.o) ? req.body.o : null;
+  try { run('INSERT INTO metrics (day, event, place, visitor, lang, origin, device) VALUES (?,?,?,?,?,?,?)', day, event, clean(req.body?.l, 30), visitor, clean(req.body?.i, 2), origin, /mobile|android|iphone/i.test(ua) ? 'celular' : 'computadora'); } catch { /* nunca rompe la web */ }
+});
+
 api.get('/health', (_req, res) => res.json({ ok: true }));
 api.get('/config', (_req, res) => res.json({ turnstileSiteKey: env.turnstileSiteKey }));
 
@@ -70,10 +85,10 @@ api.post('/djs', registerLimit, captcha, (req, res) => {
 
 api.get('/gigs', (_req, res) => {
   const hourly = hourlyRate();
-  res.json(all("SELECT id, date, start, end, note, rate, status FROM gigs WHERE date >= ? AND status != 'cancelada' ORDER BY date", todayISO()).map((g) => {
+  res.json(all("SELECT id, date, start, end, note, place, people, rate, status FROM gigs WHERE date >= ? AND status != 'cancelada' ORDER BY date", todayISO()).map((g) => {
     const hours = eventHours(g.start, g.end);
     const rate = g.rate ?? hourly;
-    return { id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, status: g.status, hours, rate, total: rate ? Math.round(hours * rate) : null };
+    return { id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, place: g.place, people: g.people, status: g.status, hours, rate, total: rate ? Math.round(hours * rate) : null };
   }));
 });
 

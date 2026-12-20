@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { MIN_POWER_W, igHandle } from '@shared/constants.js';
 import { go } from '../App.jsx';
+import { track } from '../metrics.js';
 import { api, shrink, store, useConfig } from '../api.js';
 import Captcha from '../components/Captcha.jsx';
 import Footer from '../components/Footer.jsx';
@@ -78,6 +79,7 @@ export default function Signup() {
       const body = { ...f, powerW: Number(f.powerW), ownBooth: f.ownBooth, photos, captcha: token || undefined };
       delete body.consent;
       const r = await api('/djs', 'POST', body);
+      track('signup');
       store.write({ email: f.email.trim().toLowerCase(), code: r.code });
       setCode(r.code);
       window.scrollTo(0, 0);

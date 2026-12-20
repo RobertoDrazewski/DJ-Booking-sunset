@@ -77,6 +77,7 @@ function Gigs() {
               <h3 className="date">{longDate(gig.date, lang)}</h3>
               <p className="tags">{timeRange(gig.start, gig.end, lang)} · {hoursLabel(gig.hours, lang)}</p>
               {gig.note && <p>{gig.note}</p>}
+              {(gig.place || gig.people) && <p className="tags">{[gig.place, gig.people ? `${gig.people} ${t.gigs.people}` : ''].filter(Boolean).join(' · ')}</p>}
               <p>{gig.rate ? <>{t.gigs.rate}: <strong>{money(gig.rate, lang)}</strong> {t.gigs.perHour} · <strong>{money(gig.total, lang)}</strong> {t.gigs.total}</> : t.gigs.rateTbd}</p>
               <Apply gig={gig} />
             </div>

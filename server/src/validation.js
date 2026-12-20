@@ -35,6 +35,8 @@ export const gigSchema = z.object({
   start: time,
   end: time,
   note: text(200),
+  place: text(160).default(''),
+  people: z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().int().min(0).max(5000).nullable()).default(null),
   rate: money,
   status: z.enum(['abierta', 'cancelada']).optional(),
 }).refine((g) => g.start !== g.end, { message: 'time', path: ['end'] });

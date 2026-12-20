@@ -5,12 +5,15 @@ import Install from '../components/Install.jsx';
 import Alerts from './Alerts.jsx';
 import Djs from './Djs.jsx';
 import Gigs from './Gigs.jsx';
+import Month from './Month.jsx';
+import Numbers from './Numbers.jsx';
+import Visits from './Visits.jsx';
 
-const TABS = [['gigs', 'Fechas'], ['djs', 'DJs']];
+const TABS = [['month', 'Calendario'], ['gigs', 'Fechas'], ['djs', 'DJs'], ['numbers', 'Números'], ['visits', 'Visitas']];
 
 export default function Admin() {
   const [auth, setAuth] = useState(null);
-  const [tab, setTab] = useState('gigs');
+  const [tab, setTab] = useState('month');
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
@@ -62,7 +65,7 @@ export default function Admin() {
       </header>
       <main className="wrap narrow">
         <Alerts />
-        {tab === 'gigs' ? <Gigs onError={onError} /> : <Djs onError={onError} onSeen={seen} />}
+        {tab === 'month' ? <Month onError={onError} /> : tab === 'gigs' ? <Gigs onError={onError} /> : tab === 'numbers' ? <Numbers onError={onError} /> : tab === 'visits' ? <Visits onError={onError} /> : <Djs onError={onError} onSeen={seen} />}
       </main>
       <nav className="tabs">
         {TABS.map(([k, label]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => { setTab(k); window.scrollTo(0, 0); }}>{label}{k === 'djs' && unseen > 0 && <b className="count">{unseen}</b>}</button>)}

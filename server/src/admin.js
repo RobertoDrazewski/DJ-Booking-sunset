@@ -1,12 +1,12 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { eventHours } from '../../shared/constants.js';
+import { eventHours, todayISO } from '../../shared/constants.js';
 import { env } from './config.js';
 import { login, logout, requireAdmin } from './auth.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
 import { pushEnabled, pushTest, unseen } from './push.js';
-import { gigSchema } from './validation.js';
+import { gigSchema, isoDate } from './validation.js';
 
 const api = express.Router();
 api.post('/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true }), login);
@@ -65,7 +65,7 @@ function gigView(g, hourly) {
   const rate = g.rate ?? hourly;
   const applicants = all('SELECT d.id, d.name, d.phone, d.email FROM applications a JOIN djs d ON d.id = a.dj_id WHERE a.gig_id = ? ORDER BY a.created_at', g.id);
   const dj = g.dj_id ? get('SELECT id, name, phone FROM djs WHERE id = ?', g.dj_id) : null;
-  return { id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, rateOverride: g.rate, status: g.status, hours, rate, total: rate ? Math.round(hours * rate) : null, applicants, dj };
+  return { id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, place: g.place, people: g.people, fromTerranea: Boolean(g.ext_ref), rateOverride: g.rate, status: g.status, hours, rate, total: rate ? Math.round(hours * rate) : null, applicants, dj };
 }
 
 api.get('/gigs', (_req, res) => {
@@ -78,7 +78,7 @@ const dateTaken = (date, except = 0) => get('SELECT 1 AS x FROM gigs WHERE date 
 api.post('/gigs', (req, res) => {
   const g = gigSchema.parse(req.body);
   if (dateTaken(g.date)) return res.status(409).json({ error: 'date_taken' });
-  run('INSERT INTO gigs (date, start, end, note, rate) VALUES (?,?,?,?,?)', g.date, g.start, g.end, g.note, g.rate);
+  run('INSERT INTO gigs (date, start, end, note, place, people, rate) VALUES (?,?,?,?,?,?,?)', g.date, g.start, g.end, g.note, g.place, g.people, g.rate);
   res.json({ ok: true });
 });
 
@@ -90,7 +90,7 @@ api.put('/gigs/:id', (req, res) => {
   // Cancelar conserva al DJ; reabrir una fecha cancelada la deja cubierta si ya tenía DJ confirmado.
   let status = g.status ?? cur.status;
   if (status === 'abierta' && cur.djId) status = 'cubierta';
-  run('UPDATE gigs SET date=?, start=?, end=?, note=?, rate=?, status=? WHERE id=?', g.date, g.start, g.end, g.note, g.rate, status, id(req));
+  run('UPDATE gigs SET date=?, start=?, end=?, note=?, place=?, people=?, rate=?, status=? WHERE id=?', g.date, g.start, g.end, g.note, g.place, g.people, g.rate, status, id(req));
   res.json({ ok: true });
 });
 
@@ -118,6 +118,55 @@ api.put('/gigs/:id/dj', (req, res) => {
 api.delete('/gigs/:id/applications/:djId', (req, res) => {
   run('DELETE FROM applications WHERE gig_id = ? AND dj_id = ?', id(req), Number(req.params.djId) || 0);
   res.json({ ok: true });
+});
+
+// ── Números: ingresos y gastos cargados a mano, más los cachés de los DJ confirmados ──
+const entrySchema = z.object({ date: isoDate, concept: z.string().trim().min(1).max(120), category: z.string().trim().min(1).max(40), amount: z.coerce.number().int().min(1).max(1_000_000_000), kind: z.enum(['gasto', 'ingreso']) });
+api.get('/ledger', (_req, res) => res.json(all('SELECT id, date, concept, category, amount, kind FROM expenses ORDER BY date DESC, id DESC')));
+api.post('/ledger', (req, res) => {
+  const e = entrySchema.parse(req.body);
+  run('INSERT INTO expenses (date, concept, category, amount, kind) VALUES (?,?,?,?,?)', e.date, e.concept, e.category, e.amount, e.kind);
+  res.status(201).json({ ok: true });
+});
+api.delete('/ledger/:id', (req, res) => { run('DELETE FROM expenses WHERE id = ?', id(req)); res.json({ ok: true }); });
+
+api.get('/accounting', (_req, res) => {
+  const hourly = hourlyRate();
+  const months = {};
+  const m = (d) => (months[d.slice(0, 7)] ||= { month: d.slice(0, 7), income: 0, expenses: 0, fees: 0 });
+  for (const e of all('SELECT date, amount, kind FROM expenses')) m(e.date)[e.kind === 'ingreso' ? 'income' : 'expenses'] += e.amount;
+  let pending = 0;
+  for (const g of all("SELECT date, start, end, rate FROM gigs WHERE status = 'cubierta'")) {
+    const rate = g.rate ?? hourly;
+    const fee = rate ? Math.round(eventHours(g.start, g.end) * rate) : 0;
+    m(g.date).fees += fee;
+    if (g.date >= todayISO()) pending += fee;
+  }
+  const rows = Object.values(months).sort((a, b) => b.month.localeCompare(a.month));
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const income = sum('income'), expenses = sum('expenses'), fees = sum('fees');
+  res.json({ months: rows, income, expenses, fees, pending, balance: income - expenses - fees, withoutRate: all("SELECT 1 FROM gigs WHERE status = 'cubierta' AND rate IS NULL").length > 0 && !hourly });
+});
+
+// ── Visitas (estadísticas propias, sin cookies) ──
+api.get('/metrics', (req, res) => {
+  const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
+  const today = todayISO();
+  const from = new Date(new Date(`${today}T12:00:00Z`).getTime() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
+  const n = (event) => get('SELECT COUNT(*) AS n FROM metrics WHERE day >= ? AND event = ?', from, event).n;
+  const perDay = Object.fromEntries(all("SELECT day, COUNT(*) AS n FROM metrics WHERE day >= ? AND event = 'visit' GROUP BY day", from).map((r) => [r.day, r.n]));
+  const series = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(new Date(`${today}T12:00:00Z`).getTime() - i * 86_400_000).toISOString().slice(0, 10);
+    series.push({ day: d, visits: perDay[d] || 0 });
+  }
+  const group = (col, event) => all(`SELECT COALESCE(${col}, 'n/d') AS name, COUNT(*) AS n FROM metrics WHERE day >= ? AND event = ? GROUP BY 1 ORDER BY n DESC LIMIT 8`, from, event);
+  res.json({
+    days, visits: n('visit'), people: get("SELECT COUNT(DISTINCT day || visitor) AS n FROM metrics WHERE day >= ? AND event = 'visit'", from).n,
+    signups: n('signup'), instagram: n('instagram'), finca: n('finca'), series,
+    origins: group('origin', 'visit'), devices: group('device', 'visit'), langs: group('lang', 'visit'),
+    since: get('SELECT MIN(day) AS d FROM metrics')?.d || null,
+  });
 });
 
 export default api;

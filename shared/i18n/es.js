@@ -57,6 +57,7 @@ export default {
     rate: 'Tarifa',
     rateTbd: 'Tarifa a confirmar.',
     perHour: 'por hora',
+    people: 'personas',
     total: 'en total',
     prev: 'Mes anterior',
     next: 'Mes siguiente',

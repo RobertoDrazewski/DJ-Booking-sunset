@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { ZodError } from 'zod';
 import admin from './admin.js';
 import { env } from './config.js';
+import integration from './integration.js';
 import api from './public.js';
 
 const app = express();
@@ -21,6 +22,7 @@ app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeader
 // El alta de DJ lleva tres fotos.
 app.use('/api/djs', express.json({ limit: '4mb' }));
 app.use(express.json({ limit: '50kb' }));
+app.use('/api/integration', integration);
 app.use('/api/admin', admin);
 app.use('/api', api);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));

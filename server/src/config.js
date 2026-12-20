@@ -17,6 +17,8 @@ export const env = {
   vapidPublic: e.VAPID_PUBLIC_KEY || '',
   vapidPrivate: e.VAPID_PRIVATE_KEY || '',
   vapidSubject: e.VAPID_SUBJECT || (/^https:/.test(e.SITE_URL || '') ? e.SITE_URL : 'mailto:admin@example.com'),
+  // Clave compartida con la web de Terranea (header x-integracion-clave). Vacía = no se aceptan solicitudes de afuera.
+  integrationKey: e.INTEGRATION_KEY || '',
   turnstileSiteKey: e.TURNSTILE_SITE_KEY || '',
   turnstileSecret: e.TURNSTILE_SECRET || '',
 };

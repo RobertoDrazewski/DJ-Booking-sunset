@@ -57,6 +57,7 @@ export default {
     rate: 'Rate',
     rateTbd: 'Rate to be confirmed.',
     perHour: 'per hour',
+    people: 'guests',
     total: 'in total',
     prev: 'Previous month',
     next: 'Next month',

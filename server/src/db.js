@@ -35,7 +35,20 @@ CREATE TABLE IF NOT EXISTS push_subs (
   endpoint TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS expenses (
+  id INTEGER PRIMARY KEY, date TEXT NOT NULL, concept TEXT NOT NULL, category TEXT NOT NULL, amount INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'gasto'
+);
+CREATE TABLE IF NOT EXISTS metrics (
+  id INTEGER PRIMARY KEY, day TEXT NOT NULL, event TEXT NOT NULL, place TEXT, visitor TEXT, lang TEXT, origin TEXT, device TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_metrics_day ON metrics(day, event);
 `);
+
+// Migración: las fechas que llegan desde Terranea traen lugar, cantidad de personas y su identificador de origen.
+const gigCols = db.prepare('PRAGMA table_info(gigs)').all().map((c) => c.name);
+if (!gigCols.includes('place')) db.exec("ALTER TABLE gigs ADD COLUMN place TEXT NOT NULL DEFAULT ''");
+if (!gigCols.includes('people')) db.exec('ALTER TABLE gigs ADD COLUMN people INTEGER');
+if (!gigCols.includes('ext_ref')) db.exec('ALTER TABLE gigs ADD COLUMN ext_ref TEXT');
 
 export const all = (sql, ...p) => db.prepare(sql).all(...p);
 export const get = (sql, ...p) => db.prepare(sql).get(...p);
