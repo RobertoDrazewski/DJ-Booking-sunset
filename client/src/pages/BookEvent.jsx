@@ -21,14 +21,13 @@ export default function BookEvent() {
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('idle'); // idle | sending | ok
   const onToken = useCallback((v) => setToken(v), []);
-  const load = useCallback(() => api('/booking/availability').then(setAvail).catch(() => setAvail({ capacity: 1, days: {}, terranea: [] })), []);
+  const load = useCallback(() => api('/booking/availability').then(setAvail).catch(() => setAvail({ capacity: 1, days: {} })), []);
   useEffect(() => { load(); }, [load]);
   const today = todayISO();
   const taken = useMemo(() => (date) => isBlockedDate(date) || (avail?.days[date] || 0) >= (avail?.capacity || 1), [avail]);
   if (!avail) return null;
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const bad = (k) => errors[k] && <span className="error" role="alert">{errors[k]}</span>;
-  const terraneaTaken = date && avail.terranea.includes(date);
 
   function validate() {
     const x = {};
@@ -38,7 +37,7 @@ export default function BookEvent() {
     if (!EMAIL.test(f.email.trim())) x.email = E.email;
     if (f.phone.trim().length < 6) x.phone = E.phone;
     if (!date) x.date = E.date;
-    if (f.venue === 'otro' && f.place.trim().length < 3) x.place = E.place;
+    if (f.place.trim().length < 3) x.place = E.place;
     if (!(Number(f.guests) >= 1)) x.guests = E.guests;
     if (f.start === f.end) x.end = E.time;
     if (config?.turnstileSiteKey && !token) x.captcha = b.captcha;
@@ -76,12 +75,7 @@ export default function BookEvent() {
         <label>{b.contact}<input maxLength={80} autoComplete="name" value={f.contact} onChange={set('contact')} />{bad('contact')}</label>
         <label>{b.email}<input type="email" inputMode="email" autoComplete="email" value={f.email} onChange={set('email')} />{bad('email')}</label>
         <label>{b.phone}<input type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} />{bad('phone')}</label>
-        <fieldset className="chips" aria-label={b.venue}>
-          <legend>{b.venue}</legend>
-          <button type="button" aria-pressed={f.venue === 'terranea'} disabled={terraneaTaken} onClick={() => setF((s) => ({ ...s, venue: 'terranea' }))}>{b.venueTerranea}</button>
-          <button type="button" aria-pressed={f.venue === 'otro'} onClick={() => setF((s) => ({ ...s, venue: 'otro' }))}>{b.venueOther}</button>
-        </fieldset>
-        {f.venue === 'otro' && <label>{b.place}<input maxLength={160} value={f.place} onChange={set('place')} />{bad('place')}</label>}
+        <label>{b.place}<input maxLength={160} value={f.place} onChange={set('place')} />{bad('place')}</label>
         <label>{b.guests}<input type="number" inputMode="numeric" min="1" max="5000" value={f.guests} onChange={set('guests')} />{bad('guests')}</label>
         <div className="two">
           <label>{b.start}<input type="time" value={f.start} onChange={set('start')} /></label>

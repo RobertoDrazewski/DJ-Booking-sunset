@@ -91,7 +91,7 @@ api.post('/djs', registerLimit, captcha, (req, res) => {
 
 api.get('/gigs', (_req, res) => {
   const hourly = hourlyRate();
-  res.json(all("SELECT id, date, start, end, note, place, people, rate, status FROM gigs WHERE date >= ? AND status != 'cancelada' ORDER BY date", todayISO()).map((g) => {
+  res.json(all("SELECT id, date, start, end, note, CASE WHEN ext_ref IS NULL THEN place ELSE '' END AS place, people, rate, status FROM gigs WHERE date >= ? AND status != 'cancelada' ORDER BY date", todayISO()).map((g) => {
     const hours = eventHours(g.start, g.end);
     const rate = g.rate ?? hourly;
     return { id: g.id, date: g.date, start: g.start, end: g.end, note: g.note, place: g.place, people: g.people, status: g.status, hours, rate, total: rate ? Math.round(hours * rate) : null };

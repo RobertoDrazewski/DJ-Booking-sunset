@@ -33,12 +33,12 @@ const indexFile = join(env.clientDist, 'index.html');
 // Páginas públicas indexables: cada una con su título, descripción y dirección canónica.
 const PAGES = {
   '/': {
-    title: 'Sunset Sessions Mza · Convocatoria de DJs y reserva de DJ para eventos en Mendoza',
-    description: 'Productora del under mendocino. Armamos nuestra cartera de DJs para eventos de 2027 en adelante, en una finca de Maipú, Mendoza. Postulate o reservá un DJ para tu evento.',
+    title: 'Sunset Sessions Mza · Booking de DJs y eventos en Mendoza',
+    description: 'Productora del underground mendocino que conecta DJs con eventos en toda la provincia de Mendoza. Sumate como DJ o planeá tu evento con nosotros.',
   },
   '/sumarme': {
     title: 'Sumate a la cartera de DJs · Sunset Sessions Mza',
-    description: 'Registrate como DJ en Sunset Sessions Mza, productora del under mendocino, y postulate a las fechas de eventos de 2027 en adelante en Maipú, Mendoza.',
+    description: 'Registrate como DJ en Sunset Sessions Mza, productora del underground mendocino, y postulate a los eventos de 2027 en adelante en toda la provincia de Mendoza.',
   },
 };
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -61,7 +61,7 @@ if (existsSync(indexFile)) {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${env.siteUrl}/#org`, name: 'Sunset Sessions Mza', url: `${env.siteUrl}/`, logo: `${env.siteUrl}/icon-512.png`, image: `${env.siteUrl}/img/og.jpg`, description: 'Productora del under mendocino. Cartera de DJs y eventos en Maipú, Mendoza.', parentOrganization: PUMA, areaServed: { '@type': 'AdministrativeArea', name: 'Mendoza, Argentina' }, address: { '@type': 'PostalAddress', addressLocality: 'Maipú', addressRegion: 'Mendoza', addressCountry: 'AR' } },
+      { '@type': 'Organization', '@id': `${env.siteUrl}/#org`, name: 'Sunset Sessions Mza', url: `${env.siteUrl}/`, logo: `${env.siteUrl}/icon-512.png`, image: `${env.siteUrl}/img/og.jpg`, description: 'Productora del underground mendocino que conecta DJs con eventos en toda la provincia de Mendoza.', parentOrganization: PUMA, areaServed: { '@type': 'AdministrativeArea', name: 'Mendoza, Argentina' }, address: { '@type': 'PostalAddress', addressLocality: 'Mendoza', addressRegion: 'Mendoza', addressCountry: 'AR' } },
       { '@type': 'WebSite', '@id': `${env.siteUrl}/#site`, url: `${env.siteUrl}/`, name: 'Sunset Sessions Mza', inLanguage: ['es-AR', 'en'], publisher: { '@id': `${env.siteUrl}/#org` }, creator: PUMA, isPartOf: { '@type': 'WebSite', name: 'Puma Code', url: 'https://puma-code.com' } },
     ],
   }).replaceAll('<', '\\u003c');

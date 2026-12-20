@@ -3,25 +3,25 @@ export default {
   locale: 'es-AR',
   nav: { join: 'Sumarme' },
   hero: {
-    title: 'Del under mendocino al sunset privado',
-    tagline: 'Eventos privados con DJ en una finca de Maipú, Mendoza',
-    lead: 'Somos una productora del under mendocino y estamos armando nuestra cartera de DJs para eventos del 2027 en adelante. Sumate y postulate a las fechas abiertas: vas a ver la tarifa de cada evento antes de postularte.',
-    cta: 'Quiero sumarme',
-    dates: 'Ver las fechas',
+    title: 'Conectamos DJs con eventos de todo Mendoza',
+    tagline: 'Productora del underground mendocino',
+    lead: 'Si sos DJ, sumate a nuestra cartera y elegí los eventos que te interesan. Si va a organizar un evento, planifíquelo con nosotros y le proponemos el DJ indicado. Trabajamos en toda la provincia de Mendoza.',
+    cta: 'Quiero sumarme como DJ',
+    plan: 'Planear un evento',
+    dates: 'Ver los eventos',
     facts: [
       ['calendar', 'Eventos desde 2027', 'Fechas abiertas de 2027 en adelante, excepto diciembre.'],
-      ['finca', 'Una sola sede', 'Todos los eventos son en una finca de Maipú.'],
+      ['finca', 'Toda la provincia', 'Eventos en cualquier lugar de Mendoza.'],
       ['wave', 'Pago por hora', 'Tarifa informada en cada fecha, antes de postularte.'],
     ],
   },
   pitch: {
     title: 'Una escena que merece buen escenario',
-    text: 'Somos una pequeña productora y creemos que el talento del under mendocino merece un lugar cuidado y un trato justo. Organizamos sunsets y eventos privados sobre la tarima de la laguna de una finca en Maipú. Al registrarte pasás a formar parte de nuestra cartera de DJs de Mendoza y te postulás a las fechas que te convengan, con la tarifa a la vista antes de decidir.',
-    finca: 'Conocer Terranea Casa Rural',
+    text: 'Somos una productora del underground mendocino y creemos que el talento local merece trabajo cuidado y un trato justo. Conectamos DJs con eventos: los DJs eligen a qué eventos postularse y nosotros les ofrecemos eventos de la cartera. Al registrarte pasás a formar parte de nuestra cartera de DJs de Mendoza, con la tarifa a la vista antes de decidir.',
   },
   gear: {
     title: 'Lo que necesitamos de tu equipo',
-    lead: 'Cada DJ se presenta con su propio equipo. Este es el mínimo para sonorizar la tarima de la laguna.',
+    lead: 'Cada DJ se presenta con su propio equipo. Este es el mínimo que pedimos para presentarte.',
     items: [
       ['power', 'Potencia mínima', '500 W de potencia total.'],
       ['speaker', 'Parlantes de 15 pulgadas', 'Parlantes o bafles de 15 pulgadas.'],
@@ -48,7 +48,6 @@ export default {
     email: 'Correo electrónico',
     phone: 'Teléfono o WhatsApp',
     venue: 'Lugar del evento',
-    venueTerranea: 'En Terranea Casa Rural',
     venueOther: 'En otro lugar',
     place: 'Dirección o nombre del lugar',
     guests: 'Cantidad de invitados',
@@ -65,7 +64,7 @@ export default {
     errors: { company: 'Indique la empresa o el nombre.', contact: 'Indique la persona de contacto.', email: 'Ingrese un correo válido.', phone: 'Ingrese un teléfono válido.', date: 'Elija la fecha.', place: 'Indique el lugar del evento.', guests: 'Indique la cantidad de invitados.', time: 'Los horarios no pueden ser iguales.' },
   },
   gigs: {
-    title: 'Calendario de sunsets',
+    title: 'Calendario de eventos',
     lead: 'Estas son las fechas abiertas. Postulate a las que te interesen y, si resultás elegido, te contactamos.',
     empty: 'Pronto publicaremos las fechas abiertas en este calendario.',
     status: { abierta: 'Abierta', cubierta: 'Cubierta' },
@@ -96,7 +95,7 @@ export default {
     items: [
       ['form', 'Registrate', 'Completá tu ficha con fotos, biografía y los datos de tu equipo.'],
       ['check', 'Quedás en nuestra cartera', 'Tu perfil se muestra en esta web y pasás a nuestra base de DJs de Mendoza.'],
-      ['calendar', 'Postulate a las fechas', 'Elegí los sunsets del calendario que te interesan.'],
+      ['calendar', 'Postulate a las fechas', 'Elegí los eventos del calendario que te interesan.'],
     ],
   },
   signup: {
@@ -106,7 +105,7 @@ export default {
     name: 'Nombre artístico', email: 'Correo electrónico', phone: 'Teléfono de contacto', instagram: 'Instagram (opcional)', styles: 'Estilos musicales (opcional)',
     bio: 'Biografía', bioHint: 'Contanos quién sos y qué tocás (mínimo 30 caracteres).',
     gear: 'Tu equipo',
-    gearLead: 'Es el mínimo que pedimos para presentarte en la tarima.',
+    gearLead: 'Es el mínimo que pedimos para presentarte en los eventos.',
     power: 'Potencia total (W)', powerHint: 'Mínimo 500 W.',
     speakers: 'Parlantes o bafles', speakersHint: 'Ej.: 2 bafles activos de 15 pulgadas',
     mixer: 'Mezcladora, controlador o PC', mixerHint: 'Ej.: controlador Pioneer DDJ-400 y notebook',
@@ -148,5 +147,5 @@ export default {
   install: 'Instalar la app',
   sound: 'Música',
   adminAccess: 'Acceso administrador',
-  footer: 'Organización de eventos en Mendoza, Argentina.',
+  footer: 'Productora de eventos y booking de DJs en Mendoza, Argentina.',
 };

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BRAND, FINCA_URL, hoursLabel, longDate, money, timeRange, todayISO } from '@shared/constants.js';
+import { BRAND, hoursLabel, longDate, money, timeRange, todayISO } from '@shared/constants.js';
 import { go } from '../App.jsx';
 import { api, store } from '../api.js';
 import Calendar from '../components/Calendar.jsx';
@@ -149,7 +149,7 @@ export default function Home() {
           <div className="hero-actions">
             <button type="button" className="btn" onClick={join}>{t.hero.cta}</button>
             <a className="btn ghost" href="#fechas">{t.hero.dates}</a>
-            <a className="btn ghost" href="#evento">{t.book.cta}</a>
+            <a className="btn ghost" href="#evento">{t.hero.plan}</a>
           </div>
         </div>
         <ul className="wrap facts">
@@ -161,11 +161,9 @@ export default function Home() {
       <section className="wrap pitch">
         <h2>{t.pitch.title}</h2>
         <p>{t.pitch.text}</p>
-        <a className="btn ghost" href={FINCA_URL} target="_blank" rel="noopener noreferrer">{t.pitch.finca}</a>
       </section>
       <div className="wrap pair">
         <img src="/img/sunset.jpg" alt="" loading="lazy" />
-        <img src="/img/finca.jpg" alt="" loading="lazy" />
       </div>
       <section className="wrap">
         <h2>{t.gear.title}</h2>

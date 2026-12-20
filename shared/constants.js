@@ -1,6 +1,5 @@
 // Para cambiar el nombre de la marca: acá, en client/index.html y en client/public/manifest.webmanifest.
 export const BRAND = 'Sunset Sessions Mza';
-export const FINCA_URL = 'https://terraneacasarural.com.ar/';
 /** Diciembre no se toman eventos: esas fechas quedan bloqueadas para reservas. */
 export const isBlockedDate = (iso) => String(iso).slice(5, 7) === '12';
 export const TZ = 'America/Argentina/Mendoza';

@@ -18,7 +18,7 @@ export function availability(from, to) {
   count(all("SELECT date, COUNT(*) AS n FROM gigs WHERE date BETWEEN ? AND ? AND status != 'cancelada' GROUP BY date", from, to));
   count(all("SELECT date, COUNT(*) AS n FROM bookings WHERE date BETWEEN ? AND ? AND status IN ('pendiente','confirmada') GROUP BY date", from, to));
   const terranea = new Set(all("SELECT date FROM gigs WHERE date BETWEEN ? AND ? AND status != 'cancelada' AND ext_ref IS NOT NULL", from, to).map((r) => r.date));
-  return { capacity: cap, days, terranea: [...terranea] };
+  return { capacity: cap, days };
 }
 
 /** Terranea tiene prioridad: si su fecha deja el día sin lugar, se desplazan las reservas todavía pendientes (las confirmadas no se tocan). */
