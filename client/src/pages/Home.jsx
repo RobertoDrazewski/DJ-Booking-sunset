@@ -144,6 +144,7 @@ export default function Home() {
           <p className="brand-name">{BRAND}</p>
           <h1>{t.hero.title}</h1>
           <p className="tagline">{t.hero.tagline}</p>
+          <Wave />
           <p className="lead">{t.hero.lead}</p>
           <div className="hero-actions">
             <button type="button" className="btn" onClick={join}>{t.hero.cta}</button>
@@ -151,7 +152,6 @@ export default function Home() {
             <a className="btn ghost" href="#evento">{t.book.cta}</a>
           </div>
         </div>
-        <Wave />
         <ul className="wrap facts">
           {t.hero.facts.map(([icon, title, text]) => (
             <li key={icon}><Icon name={icon} /><div><strong>{title}</strong><span>{text}</span></div></li>
