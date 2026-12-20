@@ -5,7 +5,7 @@ import { all, get, run } from './db.js';
 export const pushEnabled = Boolean(env.vapidPublic && env.vapidPrivate);
 if (pushEnabled) webpush.setVapidDetails(env.vapidSubject, env.vapidPublic, env.vapidPrivate);
 
-export const unseen = () => get('SELECT COUNT(*) AS n FROM djs WHERE seen = 0').n + get("SELECT COUNT(*) AS n FROM bookings WHERE seen = 0 AND status IN ('pendiente','desplazada')").n;
+export const unseen = () => get('SELECT COUNT(*) AS n FROM chat_messages WHERE from_admin = 0 AND read = 0').n + get('SELECT COUNT(*) AS n FROM djs WHERE seen = 0').n + get("SELECT COUNT(*) AS n FROM bookings WHERE seen = 0 AND status IN ('pendiente','desplazada')").n;
 
 /** Envía un aviso a todos los celulares y navegadores suscriptos. Devuelve cuántos lo recibieron. */
 async function broadcast(payload) {
@@ -54,4 +54,9 @@ export function notifyNewBooking(company, date) {
 /** Terranea pidió un día que tenía una reserva pendiente: la reserva queda desplazada. */
 export function notifyDisplaced(company, date) {
   broadcast({ title: 'Reserva desplazada por Terranea', body: `${company} (${date}) quedó desplazada: avisale para ofrecerle otra fecha.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
+}
+
+/** Un cliente o un DJ escribió en su chat. */
+export function notifyChat(name) {
+  broadcast({ title: 'Mensaje nuevo', body: `${name} te escribió en el chat.`, badge: unseen(), url: '/admin' }).catch((e) => console.error('push', e.message));
 }

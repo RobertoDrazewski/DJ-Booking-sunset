@@ -6,10 +6,13 @@ import { isAdmin, same } from './auth.js';
 import { env } from './config.js';
 import { all, get, hourlyRate, run, tx } from './db.js';
 import { notifyApplication, notifyNewBooking, notifyNewDj } from './push.js';
+import { welcomeMail } from './chat.js';
 import { availability, capacity, eventsOn, terraneaOn } from './bookings.js';
 import { applySchema, bookingSchema, djSchema } from './validation.js';
 
+import { publicChat } from './chat.js';
 const api = express.Router();
+api.use('/chat', publicChat);
 const limiter = (limit) => rateLimit({ windowMs: 60 * 60 * 1000, limit, standardHeaders: true, legacyHeaders: false });
 const registerLimit = limiter(10);
 const applyLimit = limiter(30);
@@ -75,12 +78,14 @@ api.post('/djs', registerLimit, captcha, (req, res) => {
   if (get('SELECT COUNT(*) AS n FROM djs').n >= MAX_DJS) return res.status(503).json({ error: 'full' });
   if (get('SELECT 1 AS x FROM djs WHERE email = ?', d.email)) return res.status(409).json({ error: 'exists' });
   const code = newCode();
+  let djId = 0;
   tx(() => {
-    const id = run(`INSERT INTO djs (name, email, phone, instagram, styles, bio, power_w, speakers, mixer, own_booth, equipment_notes, code)
+    const id = djId = run(`INSERT INTO djs (name, email, phone, instagram, styles, bio, power_w, speakers, mixer, own_booth, equipment_notes, code)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`, d.name, d.email, d.phone, d.instagram, d.styles, d.bio, d.powerW, d.speakers, d.mixer, Number(d.ownBooth), d.equipmentNotes, code).lastInsertRowid;
     photos.forEach((p, i) => run('INSERT INTO dj_photos (dj_id, pos, data) VALUES (?, ?, ?)', id, i, p));
   });
   notifyNewDj(d.name);
+  welcomeMail('dj', Number(djId));
   res.status(201).json({ code });
 });
 
@@ -120,9 +125,10 @@ api.post('/booking', bookingLimit, captcha, (req, res) => {
   if (eventsOn(b.date) >= capacity() || (b.venue === 'terranea' && terraneaOn(b.date))) return res.status(409).json({ error: 'date_full' });
   const dup = get("SELECT 1 AS x FROM bookings WHERE email = ? AND date = ? AND status IN ('pendiente','confirmada')", b.email, b.date);
   if (dup) return res.status(409).json({ error: 'duplicate' });
-  run('INSERT INTO bookings (source, company, contact, email, phone, date, start, end, venue, place, guests, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-    'web', b.company, b.contact, b.email, b.phone, b.date, b.start, b.end, b.venue, b.venue === 'terranea' ? 'Terranea Casa Rural' : b.place, b.guests, b.note);
+  const bookingId = run('INSERT INTO bookings (source, company, contact, email, phone, date, start, end, venue, place, guests, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    'web', b.company, b.contact, b.email, b.phone, b.date, b.start, b.end, b.venue, b.venue === 'terranea' ? 'Terranea Casa Rural' : b.place, b.guests, b.note).lastInsertRowid;
   notifyNewBooking(b.company, b.date);
+  welcomeMail('booking', Number(bookingId));
   res.status(201).json({ ok: true });
 });
 

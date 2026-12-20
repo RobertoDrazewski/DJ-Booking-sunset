@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { I18nProvider } from './i18n/index.jsx';
 import Admin from './admin/Admin.jsx';
+import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
 import Signup from './pages/Signup.jsx';
 
@@ -18,6 +19,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   if (path.startsWith('/admin')) return <Admin />;
+  if (path.startsWith('/chat/')) return <Chat />;
   return (
     <I18nProvider>{path === '/sumarme' ? <Signup /> : <Home />}</I18nProvider>
   );

@@ -9,6 +9,7 @@ import { all, get, hourlyRate, run, tx } from './db.js';
 import { pushEnabled, pushTest, unseen } from './push.js';
 import { adminBookingSchema, gigSchema, isoDate } from './validation.js';
 import { capacity, eventsOn } from './bookings.js';
+import { adminChat } from './chat.js';
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from(randomBytes(6), (b) => ALPHABET[b % ALPHABET.length]).join('');
@@ -21,6 +22,7 @@ api.use(requireAdmin);
 const id = (req) => Number(req.params.id) || 0;
 const notFound = (res) => res.status(404).json({ error: 'not_found' });
 
+api.use('/chat', adminChat);
 api.get('/me', (req, res) => res.json(req.admin));
 
 // Accesos al panel: solo el super admin los crea y los borra. Los encargados ven todo lo demás.

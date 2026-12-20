@@ -46,7 +46,7 @@ const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceA
 // Los buscadores y las redes leen esto sin ejecutar el sitio: nada depende de JavaScript.
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').set('Cache-Control', 'public, max-age=3600')
-    .send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /cotizacion/\n\nSitemap: ${env.siteUrl}/sitemap.xml\n`);
+    .send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /cotizacion/\nDisallow: /chat/\n\nSitemap: ${env.siteUrl}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (_req, res) => {
   const lastmod = (existsSync(indexFile) ? statSync(indexFile).mtime : new Date()).toISOString().slice(0, 10);
@@ -79,6 +79,7 @@ if (existsSync(indexFile)) {
   app.get('/{*splat}', (req, res) => {
     const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
     if (path === '/admin' || path.startsWith('/admin/')) return res.type('html').set('X-Robots-Tag', 'noindex, nofollow').send(adminHtml);
+    if (path.startsWith('/chat/')) return res.type('html').set('X-Robots-Tag', 'noindex, nofollow').send(adminHtml.replace('/admin.webmanifest', '/manifest.webmanifest'));
     if (PAGES[path]) return res.type('html').send(pages[path]);
     // Una dirección que no existe responde 404 (con la portada) y sin indexar: no queda como página duplicada.
     return res.status(404).type('html').set('X-Robots-Tag', 'noindex').send(pages['/']);

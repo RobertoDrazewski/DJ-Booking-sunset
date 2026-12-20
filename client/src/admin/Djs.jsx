@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { api } from '../api.js';
+import ChatBox from '../components/ChatBox.jsx';
 import Instagram from '../components/Instagram.jsx';
 
 const when = (s) => new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'America/Argentina/Mendoza' }).format(new Date(`${s.replace(' ', 'T')}Z`));
@@ -23,6 +24,7 @@ function Detail({ d, reload, onError }) {
         <dt>Biografía</dt><dd className="pre">{d.bio}</dd>
         <dt>Código de DJ</dt><dd className="mono">{d.code}</dd>
       </dl>
+      <details className="chat-det"><summary>Conversación con {d.name}</summary><ChatBox base={`/admin/chat/dj/${d.id}`} mine empty="Sin mensajes todavía. Lo que escribas le llega a su chat privado y le avisamos por correo." onError={onError} /></details>
       <div className="row-actions">
         {d.instagram && <Instagram handle={d.instagram} name={d.name} />}
         <button type="button" className="link" onClick={toggle}>{d.visible ? 'Ocultar de la web' : 'Mostrar en la web'}</button>

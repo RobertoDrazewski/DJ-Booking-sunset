@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { longDate, money, timeRange, todayISO } from '@shared/constants.js';
 import { api } from '../api.js';
 import { Plus } from 'lucide-react';
+import ChatBox from '../components/ChatBox.jsx';
 
 const STATUS = { pendiente: 'Pendiente', confirmada: 'Confirmada', rechazada: 'Rechazada', cancelada: 'Cancelada', desplazada: 'Desplazada por Terranea' };
 const FILTERS = [['pendiente', 'Pendientes'], ['confirmada', 'Confirmadas'], ['todas', 'Todas']];
@@ -35,6 +36,7 @@ function Card({ b, djs, reload, onError }) {
         </label>
       </div>
       {b.price ? <p><strong>{money(b.price)}</strong> acordados</p> : null}
+      <details className="chat-det"><summary>Conversación con {b.contact || b.company}</summary><ChatBox base={`/admin/chat/booking/${b.id}`} mine empty="Sin mensajes todavía. Lo que escribas le llega a su chat privado y le avisamos por correo." onError={onError} /></details>
       <div className="row-actions">
         {b.status !== 'confirmada' && <button type="button" className="btn small" onClick={() => put({ status: 'confirmada' })}>Confirmar</button>}
         {b.status === 'pendiente' && <button type="button" className="link" onClick={() => put({ status: 'rechazada' })}>Rechazar</button>}
