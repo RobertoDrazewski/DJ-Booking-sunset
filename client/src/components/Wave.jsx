@@ -24,10 +24,10 @@ export default function Wave() {
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = grad;
       for (const l of LINES) {
-        const hit = levels[l.band];
-        const gain = (1 - mix) + mix * (0.18 + 1.25 * hit);
+        const hit = Math.min(1, levels[l.band]);
+        const gain = (1 - mix) + mix * (0.2 + 0.8 * hit);
         ctx.globalAlpha = Math.min(1, l.alpha * ((1 - mix) + mix * (0.7 + 0.6 * hit)));
-        ctx.lineWidth = l.width * (1 + mix * pulse * 0.9);
+        ctx.lineWidth = l.width * 1.4 * (1 + mix * Math.min(1, pulse) * 0.9);
         ctx.beginPath();
         for (let x = 0; x <= w + 2; x += 2) {
           const p = x / w - 0.5;
@@ -36,7 +36,7 @@ export default function Wave() {
           const y = Math.sin(p * 46 * l.freq + time * 2.2 * l.speed) * 0.6
             + Math.sin(p * 91 * l.freq - time * 1.3 * l.speed) * 0.25
             + Math.sin(p * 17 * l.freq + time * 0.8) * 0.15;
-          const py = h / 2 + y * envelope * (beat * (1 - mix) + mix) * gain * l.amp * (h / 2 - 3);
+          const py = h / 2 + y * envelope * (beat * (1 - mix) + mix) * gain * l.amp * (h / 2 - 4);
           if (x) ctx.lineTo(x, py); else ctx.moveTo(x, py);
         }
         ctx.stroke();

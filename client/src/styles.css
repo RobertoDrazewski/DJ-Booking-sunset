@@ -51,7 +51,7 @@ button:disabled { cursor: default; opacity: .4; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .hero-actions .btn { flex: 1 1 100%; text-align: center; text-decoration: none; }
 .hero-actions .btn.ghost { border-color: var(--terra); background: rgba(9,8,7,.5); }
-.wave { display: block; width: 100%; height: 56px; margin: 10px 0 4px; }
+.wave { display: block; width: 100%; height: 84px; margin: 8px 0 2px; }
 .facts { list-style: none; width: 100%; margin-top: 0; margin-bottom: 0; display: grid; justify-content: center; text-align: left; }
 .facts li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--line); }
 .facts strong { display: block; font: 300 1rem var(--display); }
@@ -86,7 +86,7 @@ footer img { display: block; width: 230px; margin: 0 auto; }
   .hero::before { background: linear-gradient(180deg, rgba(9,8,7,.4), rgba(9,8,7,.08) 18%, rgba(9,8,7,.5) 52%, rgba(9,8,7,.72) 76%, var(--bg) 98%), radial-gradient(60% 55% at 50% 50%, rgba(9,8,7,.55), transparent), url(/img/portada-ancha.jpg) center 40% / cover; }
   .hero-actions .btn { flex: 0 0 260px; }
   .emblem { width: clamp(170px, 25vh, 280px); }
-  .wave { height: 64px; margin: 8px 0 4px; }
+  .wave { height: 130px; margin: 6px 0 2px; }
   .hero .lead { margin-bottom: 1.2em; }
   .hero h1 { font-size: clamp(4rem, min(8vw, 13vh), 7.5rem); }
   .tagline { font-size: clamp(1.3rem, 3.2vh, 1.9rem); max-width: 34em; }
