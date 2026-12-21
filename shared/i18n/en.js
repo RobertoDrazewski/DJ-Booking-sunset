@@ -3,7 +3,7 @@ export default {
   locale: 'en-US',
   nav: { join: 'Join' },
   hero: {
-    title: 'The Tinder for Mendoza DJs',
+    title: 'The match between DJs and events in Mendoza',
     tagline: 'Underground production company connecting DJs with events',
     lead: 'DJs pick the events that suit them, and whoever is planning one finds the right DJ. Join the roster or plan your event with us: we make the match across the whole province.',
     cta: 'I want to join as a DJ',

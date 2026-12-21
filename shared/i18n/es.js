@@ -3,7 +3,7 @@ export default {
   locale: 'es-AR',
   nav: { join: 'Sumarme' },
   hero: {
-    title: 'El Tinder de los DJs de Mendoza',
+    title: 'El match entre DJs y eventos de Mendoza',
     tagline: 'Productora del underground que conecta DJs con eventos',
     lead: 'Los DJs eligen los eventos que les convienen y quien organiza uno encuentra al DJ ideal. Sumate a la cartera o planifique su evento con nosotros: hacemos el match en toda la provincia.',
     cta: 'Quiero sumarme como DJ',
