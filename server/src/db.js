@@ -59,6 +59,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_chat ON chat_messages(kind, ref_id);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS dj_ratings (
+  id INTEGER PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  booking_id INTEGER NOT NULL UNIQUE REFERENCES bookings(id) ON DELETE CASCADE,
+  dj_id INTEGER NOT NULL REFERENCES djs(id) ON DELETE CASCADE,
+  score INTEGER NOT NULL CHECK (score BETWEEN 1 AND 5), comment TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS expenses (
   id INTEGER PRIMARY KEY, date TEXT NOT NULL, concept TEXT NOT NULL, category TEXT NOT NULL, amount INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'gasto'
 );
@@ -73,6 +79,9 @@ const gigCols = db.prepare('PRAGMA table_info(gigs)').all().map((c) => c.name);
 if (!gigCols.includes('place')) db.exec("ALTER TABLE gigs ADD COLUMN place TEXT NOT NULL DEFAULT ''");
 if (!gigCols.includes('people')) db.exec('ALTER TABLE gigs ADD COLUMN people INTEGER');
 if (!gigCols.includes('ext_ref')) db.exec('ALTER TABLE gigs ADD COLUMN ext_ref TEXT');
+// Un DJ que cancela un evento confirmado queda dado de baja de la cartera.
+const djCols = db.prepare('PRAGMA table_info(djs)').all().map((c) => c.name);
+if (!djCols.includes('removed')) db.exec('ALTER TABLE djs ADD COLUMN removed INTEGER NOT NULL DEFAULT 0');
 
 export const all = (sql, ...p) => db.prepare(sql).all(...p);
 export const get = (sql, ...p) => db.prepare(sql).get(...p);

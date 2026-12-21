@@ -392,3 +392,76 @@ select { width: 100%; }
 .chat-form input { flex: 1; min-width: 0; }
 .chat-page { padding-top: 32px; }
 .chat-page .chat { text-align: left; }
+
+/* Aire bajo los botones de la portada. */
+.hero-actions { margin-bottom: 34px; }
+.facts { margin-top: 8px; }
+
+/* Secciones partidas: calendario a la izquierda, texto y datos a la derecha. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'cal' 'body'; gap: 8px 48px; padding-top: 40px; align-items: start; }
+.split .split-head h2 { text-align: left; margin: 0 0 .5em; }
+.split .sec-lead { text-align: left; margin: 0 0 1em; max-width: none; }
+.split .hint { text-align: left; margin: 0 0 1em; }
+.split-head { grid-area: head; }
+.split-form { display: contents; }
+.split-cal { grid-area: cal; }
+.split-body { grid-area: body; }
+.split .cal { margin-top: 0; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.fields .full { grid-column: 1 / -1; }
+.fields label { margin: 0; }
+.fields textarea { min-height: 64px; }
+@media (min-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'cal head' 'cal body'; padding-top: 56px; }
+  .split-head { align-self: end; }
+}
+@media (max-width: 520px) { .fields label:not(.half) { grid-column: 1 / -1; } .fields label.half { grid-column: auto; } .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Carrusel de DJs con flechas. */
+.carousel-wrap { position: relative; }
+.car-btn { position: absolute; top: 40%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(9, 8, 7, .75); color: var(--text); display: none; align-items: center; justify-content: center; padding: 0; }
+.car-btn.prev { left: -8px; } .car-btn.next { right: -8px; }
+@media (min-width: 720px) { .car-btn { display: inline-flex; } }
+
+/* Pie de página: enlaces a la izquierda, marca en el centro, accesos a la derecha. */
+.foot { border-top: 1px solid var(--line); margin-top: 56px; padding: 36px 0 calc(110px + env(safe-area-inset-bottom)); color: var(--muted); font-size: .88rem; }
+.foot-grid { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); text-align: center; align-items: center; }
+.foot-brand { order: -1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.foot-brand p { margin: 0; }
+footer img.foot-mark, .foot-brand .foot-mark { width: 84px; margin: 0 0 6px; }
+.foot-name { font: 300 1.15rem var(--display); color: var(--text); }
+.foot-links, .foot-side { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; align-items: center; }
+.foot-links a, .foot-side a { color: var(--muted); text-decoration: none; }
+.foot-links a:hover, .foot-side a:hover { color: var(--text); }
+.foot-side .powered { display: inline-flex; align-items: center; gap: 6px; }
+@media (min-width: 720px) {
+  .foot { padding-bottom: 36px; }
+  .foot-grid { grid-template-columns: 1fr auto 1fr; gap: 40px; text-align: left; }
+  .foot-brand { order: 0; text-align: center; }
+  .foot-links { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; }
+  .foot-side { flex-direction: column; align-items: flex-end; gap: 10px; }
+}
+
+/* Información y condiciones. */
+.info { padding-top: 96px; padding-bottom: 20px; }
+.info-head { text-align: center; margin-bottom: 20px; }
+.info-head h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 .3em; }
+.info-head .sec-lead { margin: 0 auto 1em; }
+.info-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.info-nav a { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; color: var(--text); text-decoration: none; font-size: .9rem; }
+.info-sec { padding-top: 36px; scroll-margin-top: 80px; }
+.info-sec h2 { text-align: left; margin-bottom: .6em; }
+.faq-grid { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .faq-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+.faq-col h3 { font-size: 1.1rem; margin: 0 0 .6em; }
+.faq { border-top: 1px solid var(--line); padding: 4px 0; }
+.faq summary { cursor: pointer; padding: 12px 0; min-height: 44px; display: flex; align-items: center; }
+.faq p { margin: 0 0 12px; color: #d3cfd0; }
+.narrow-sec .split-head h2, .narrow-sec .split-head .sec-lead { text-align: center; }
+
+/* Puntuación del DJ. */
+.rate { text-align: left; }
+.rate h3 { margin: 0 0 .2em; }
+.stars { display: flex; gap: 4px; margin: 8px 0 12px; }
+.stars button { background: none; border: 0; padding: 4px; min-width: 44px; min-height: 44px; font-size: 1.9rem; line-height: 1; color: var(--line); cursor: pointer; }
+.stars button.on { color: var(--terra); }

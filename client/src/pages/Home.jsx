@@ -66,14 +66,17 @@ function Gigs() {
   const gig = byDate[picked];
   if (!gigs) return null;
   return (
-    <section id="fechas" className="wrap narrow-sec">
-      <h2>{t.gigs.title}</h2>
-      <p className="sec-lead">{t.gigs.lead}</p>
+    <section id="fechas" className={gigs.length ? 'wrap split' : 'wrap narrow-sec'}>
+      <div className="split-head">
+        <h2>{t.gigs.title}</h2>
+        <p className="sec-lead">{t.gigs.lead}</p>
+      </div>
       {!gigs.length ? <p className="hint center-text">{t.gigs.empty}</p> : (
         <>
-          <Calendar lang={lang} start={gigs[0].date} value={picked} onPick={setPicked}
+          <div className="split-cal"><Calendar lang={lang} start={gigs[0].date} value={picked} onPick={setPicked}
             day={(date) => { const g = byDate[date]; return { disabled: !g, className: g?.status, mark: g?.status === 'abierta', title: g ? t.gigs.status[g.status] : undefined }; }} />
-          <p className="legend"><span className="dot open" />{t.gigs.status.abierta} <span className="dot" />{t.gigs.status.cubierta}</p>
+          <p className="legend"><span className="dot open" />{t.gigs.status.abierta} <span className="dot" />{t.gigs.status.cubierta}</p></div>
+          <div className="split-body">
           {gig && (
             <div className="panel" aria-live="polite">
               <h3 className="date">{longDate(gig.date, lang)}</h3>
@@ -84,6 +87,7 @@ function Gigs() {
               <Apply gig={gig} />
             </div>
           )}
+          </div>
         </>
       )}
     </section>
@@ -96,11 +100,16 @@ function Djs() {
   const row = useRef(null);
   useEffect(() => { api('/djs').then(setDjs).catch(() => {}); }, []);
   if (!djs.length) return null;
+  const move = (dir) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
     <section id="djs" className="wrap">
       <h2>{t.djs.title}</h2>
-      <div className="carousel" ref={row}>
-        {djs.map((d) => <DjCard key={d.id} d={d} />)}
+      <div className="carousel-wrap">
+        <button type="button" className="car-btn prev" aria-label="‹" onClick={() => move(-1)}><Icon name="left" /></button>
+        <div className="carousel" ref={row}>
+          {djs.map((d) => <DjCard key={d.id} d={d} />)}
+        </div>
+        <button type="button" className="car-btn next" aria-label="›" onClick={() => move(1)}><Icon name="right" /></button>
       </div>
     </section>
   );
@@ -164,7 +173,9 @@ export default function Home() {
       </section>
       <div className="wrap pair">
         <img src="/img/sunset.jpg" alt="" loading="lazy" />
+        <img src="/img/finca.jpg" alt="" loading="lazy" />
       </div>
+      <Djs />
       <section className="wrap">
         <h2>{t.gear.title}</h2>
         <p className="sec-lead">{t.gear.lead}</p>
@@ -176,7 +187,6 @@ export default function Home() {
       </section>
       <Gigs />
       <BookEvent />
-      <Djs />
       <section className="wrap">
         <h2>{t.how.title}</h2>
         <Cards items={t.how.items} />

@@ -89,7 +89,7 @@ export default {
     prev: 'Previous month',
     next: 'Next month',
   },
-  djs: { title: 'DJs in our roster' },
+  djs: { title: 'Available DJs' },
   how: {
     title: 'How to join',
     items: [
@@ -114,7 +114,7 @@ export default {
     photos: 'Your photos',
     photosLead: 'Three photos that show your profile. They appear on the landing page.',
     slots: ['Main', 'Second', 'Third'],
-    commit: 'I confirm that I have the minimum equipment listed (500 W, 15-inch speakers and a mixer or laptop) and that I will perform with it on every date.',
+    commit: 'I confirm that I have the minimum equipment listed (500 W, 15-inch speakers and a mixer or laptop) that I can issue a monotributista invoice, and that I will perform on every date I accept.',
     consent: 'I agree to my name, photos, bio and Instagram being shown on this site.',
     send: 'Send my profile', sending: 'Sending…',
     back: 'Back',

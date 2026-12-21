@@ -36,6 +36,7 @@ function Card({ b, djs, reload, onError }) {
         </label>
       </div>
       {b.price ? <p><strong>{money(b.price)}</strong> acordados</p> : null}
+      {b.rating && <p>Puntuación al DJ: <strong>{'★'.repeat(b.rating.score)}{'☆'.repeat(5 - b.rating.score)}</strong>{b.rating.comment ? ` · ${b.rating.comment}` : ''}</p>}
       <details className="chat-det"><summary>Conversación con {b.contact || b.company}</summary><ChatBox base={`/admin/chat/booking/${b.id}`} mine empty="Sin mensajes todavía. Lo que escribas le llega a su chat privado y le avisamos por correo." onError={onError} /></details>
       <div className="row-actions">
         {b.status !== 'confirmada' && <button type="button" className="btn small" onClick={() => put({ status: 'confirmada' })}>Confirmar</button>}

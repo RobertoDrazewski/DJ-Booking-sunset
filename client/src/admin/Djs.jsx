@@ -8,6 +8,7 @@ const when = (s) => new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', time
 
 function Detail({ d, reload, onError }) {
   const toggle = () => api(`/admin/djs/${d.id}`, 'PATCH', { visible: !d.visible }).then(reload).catch(onError);
+  const cancelled = () => window.confirm(`¿${d.name} canceló un evento confirmado? Queda fuera de la cartera, no podrá postularse y sus fechas próximas vuelven a quedar abiertas para los demás DJs.`) && api(`/admin/djs/${d.id}/cancelled`, 'POST').then(reload).catch(onError);
   const remove = () => window.confirm(`¿Eliminar a ${d.name}? Se borran su ficha, sus fotos y sus postulaciones. No se puede deshacer.`) && api(`/admin/djs/${d.id}`, 'DELETE').then(reload).catch(onError);
   return (
     <div className="detail">
@@ -22,11 +23,13 @@ function Detail({ d, reload, onError }) {
         {d.equipmentNotes && <><dt>Otros detalles del equipo</dt><dd className="pre">{d.equipmentNotes}</dd></>}
         {d.styles && <><dt>Estilos</dt><dd>{d.styles}</dd></>}
         <dt>Biografía</dt><dd className="pre">{d.bio}</dd>
+        <dt>Puntuación</dt><dd>{d.ratingCount ? `${d.ratingAvg} de 5 · ${d.ratingCount} ${d.ratingCount === 1 ? 'opinión' : 'opiniones'}${d.ratingLow ? ` · ${d.ratingLow} negativa${d.ratingLow === 1 ? '' : 's'}` : ''}` : 'Sin opiniones todavía'}</dd>
         <dt>Código de DJ</dt><dd className="mono">{d.code}</dd>
       </dl>
       <details className="chat-det"><summary>Conversación con {d.name}</summary><ChatBox base={`/admin/chat/dj/${d.id}`} mine empty="Sin mensajes todavía. Lo que escribas le llega a su chat privado y le avisamos por correo." onError={onError} /></details>
       <div className="row-actions">
         {d.instagram && <Instagram handle={d.instagram} name={d.name} />}
+        {!d.removed && <button type="button" className="link danger" onClick={cancelled}>Canceló un evento</button>}
         <button type="button" className="link" onClick={toggle}>{d.visible ? 'Ocultar de la web' : 'Mostrar en la web'}</button>
         <button type="button" className="link danger" onClick={remove}>Eliminar</button>
       </div>
@@ -86,7 +89,8 @@ export default function Djs({ onError, onSeen }) {
             <span><strong>{d.name}</strong><br /><span className="hint">{d.phone} · {when(d.createdAt)}</span></span>
             <span className="badges">
               {!d.seen && <span className="badge nuevo">Nuevo</span>}
-              {!d.visible && <span className="badge cancelada">Oculto</span>}
+              {d.removed ? <span className="badge cancelada">Baja</span> : !d.visible && <span className="badge cancelada">Oculto</span>}
+              {d.ratingCount > 0 && <span className="badge solicitada">★ {d.ratingAvg}</span>}
               {d.applications > 0 && <span className="badge solicitada">{d.applications} postul.</span>}
             </span>
           </button>

@@ -89,7 +89,7 @@ export default {
     prev: 'Mes anterior',
     next: 'Mes siguiente',
   },
-  djs: { title: 'DJs de nuestra cartera' },
+  djs: { title: 'DJs disponibles' },
   how: {
     title: 'Cómo sumarte',
     items: [
@@ -114,7 +114,7 @@ export default {
     photos: 'Tus fotos',
     photosLead: 'Tres fotos que muestren tu perfil. Se ven en la landing.',
     slots: ['Principal', 'Segunda', 'Tercera'],
-    commit: 'Confirmo que cuento con el equipo mínimo indicado (500 W, parlantes de 15 pulgadas y mezcladora o PC) y que me presento con él en cada fecha.',
+    commit: 'Confirmo que cuento con el equipo mínimo indicado (500 W, parlantes de 15 pulgadas y mezcladora o PC), que puedo emitir factura de monotributista y que me presento en cada fecha que acepte.',
     consent: 'Acepto que mi nombre, fotos, biografía e Instagram se muestren en esta web.',
     send: 'Enviar mi ficha', sending: 'Enviando…',
     back: 'Volver',

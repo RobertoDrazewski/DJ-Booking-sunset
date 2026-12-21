@@ -102,6 +102,7 @@ api.post('/gigs/:id/apply', applyLimit, (req, res) => {
   const { email, code } = applySchema.parse(req.body);
   const dj = get('SELECT id, name, code FROM djs WHERE email = ?', email);
   if (!dj || !same(dj.code, code)) return res.status(403).json({ error: 'credentials' });
+  if (get('SELECT removed FROM djs WHERE id = ?', dj.id).removed) return res.status(403).json({ error: 'removed' });
   const gig = get('SELECT id, date, status FROM gigs WHERE id = ?', Number(req.params.id) || 0);
   if (!gig || gig.date < todayISO() || gig.status === 'cancelada') return res.status(404).json({ error: 'not_found' });
   if (gig.status !== 'abierta') return res.status(409).json({ error: 'closed' });

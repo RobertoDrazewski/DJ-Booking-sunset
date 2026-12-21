@@ -3,6 +3,7 @@ import { I18nProvider } from './i18n/index.jsx';
 import Admin from './admin/Admin.jsx';
 import Chat from './pages/Chat.jsx';
 import Home from './pages/Home.jsx';
+import Info from './pages/Info.jsx';
 import Signup from './pages/Signup.jsx';
 
 export const go = (path) => {
@@ -21,6 +22,6 @@ export default function App() {
   if (path.startsWith('/admin')) return <Admin />;
   if (path.startsWith('/chat/')) return <Chat />;
   return (
-    <I18nProvider>{path === '/sumarme' ? <Signup /> : <Home />}</I18nProvider>
+    <I18nProvider>{path === '/sumarme' ? <Signup /> : path === '/informacion' ? <Info /> : <Home />}</I18nProvider>
   );
 }

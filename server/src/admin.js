@@ -69,7 +69,7 @@ api.get('/weather', async (_req, res) => {
 });
 
 // Reservas de eventos (web, Terranea o cargadas a mano).
-const bookingView = (b) => ({ ...b, seen: Boolean(b.seen), dj: b.dj_id ? get('SELECT id, name, phone FROM djs WHERE id = ?', b.dj_id) : null, fromTerranea: b.venue === 'terranea' });
+const bookingView = (b) => ({ ...b, seen: Boolean(b.seen), dj: b.dj_id ? get('SELECT id, name, phone FROM djs WHERE id = ?', b.dj_id) : null, fromTerranea: b.venue === 'terranea', rating: get('SELECT score, comment FROM dj_ratings WHERE booking_id = ?', b.id) || null });
 api.get('/bookings', (_req, res) => res.json(all('SELECT * FROM bookings ORDER BY date DESC, id DESC').map(bookingView)));
 api.post('/bookings/seen', (_req, res) => { run('UPDATE bookings SET seen = 1 WHERE seen = 0'); res.json({ ok: true }); });
 api.post('/bookings', (req, res) => {
@@ -113,8 +113,11 @@ api.delete('/providers/:id', (req, res) => { run('DELETE FROM providers WHERE id
 api.get('/djs', (_req, res) => res.json(all(`
   SELECT d.id, d.created_at AS createdAt, d.name, d.email, d.phone, d.instagram, d.styles, d.bio, d.power_w AS powerW, d.speakers, d.mixer,
     d.own_booth AS ownBooth, d.equipment_notes AS equipmentNotes, d.code, d.visible, d.seen,
-    (SELECT COUNT(*) FROM applications a WHERE a.dj_id = d.id) AS applications
-  FROM djs d ORDER BY d.created_at DESC, d.id DESC`).map((d) => ({ ...d, ownBooth: Boolean(d.ownBooth), visible: Boolean(d.visible), seen: Boolean(d.seen) }))));
+    (SELECT COUNT(*) FROM applications a WHERE a.dj_id = d.id) AS applications, d.removed,
+    (SELECT ROUND(AVG(score), 1) FROM dj_ratings r WHERE r.dj_id = d.id) AS ratingAvg,
+    (SELECT COUNT(*) FROM dj_ratings r WHERE r.dj_id = d.id) AS ratingCount,
+    (SELECT COUNT(*) FROM dj_ratings r WHERE r.dj_id = d.id AND r.score <= 2) AS ratingLow
+  FROM djs d ORDER BY d.created_at DESC, d.id DESC`).map((d) => ({ ...d, ownBooth: Boolean(d.ownBooth), visible: Boolean(d.visible), seen: Boolean(d.seen), removed: Boolean(d.removed) }))));
 
 // Alta de un DJ desde el panel (sin fotos ni equipo obligatorios): queda habilitado y se le devuelve su código para postularse.
 const zt = (max, min = 0) => z.string().trim().min(min).max(max);
@@ -155,6 +158,17 @@ api.patch('/djs/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+// Un DJ que canceló un evento confirmado: queda fuera de la cartera y sus fechas vuelven a quedar abiertas para los demás.
+api.post('/djs/:id/cancelled', (req, res) => {
+  if (!get('SELECT 1 AS x FROM djs WHERE id = ?', id(req))) return notFound(res);
+  tx(() => {
+    run('UPDATE djs SET removed = 1, visible = 0 WHERE id = ?', id(req));
+    run("UPDATE gigs SET status = 'abierta', dj_id = NULL WHERE dj_id = ? AND status = 'cubierta' AND date >= date('now')", id(req));
+    run("UPDATE bookings SET dj_id = NULL WHERE dj_id = ? AND date >= date('now')", id(req));
+    run('DELETE FROM applications WHERE dj_id = ? AND gig_id IN (SELECT id FROM gigs WHERE date >= date(\'now\'))', id(req));
+  });
+  res.json({ ok: true });
+});
 api.delete('/djs/:id', (req, res) => {
   tx(() => {
     // Una fecha que tenía a este DJ confirmado vuelve a quedar abierta.

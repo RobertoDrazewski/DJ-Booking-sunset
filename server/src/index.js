@@ -36,6 +36,10 @@ const PAGES = {
     title: 'Sunset Sessions Mza · Booking de DJs y eventos en Mendoza',
     description: 'Productora del underground que conecta DJs con eventos en toda la provincia de Mendoza. Sumate como DJ o planeá tu evento con nosotros.',
   },
+  '/informacion': {
+    title: 'Información y condiciones · Sunset Sessions Mza',
+    description: 'Cómo funciona la contratación de DJs en Mendoza: condiciones para empresas y DJs, cancelaciones, derechos de autor (SADAIC) y preguntas frecuentes.',
+  },
   '/sumarme': {
     title: 'Sumate a la cartera de DJs · Sunset Sessions Mza',
     description: 'Registrate como DJ en Sunset Sessions Mza, productora del underground mendocino, y postulate a los eventos de 2027 en adelante en toda la provincia de Mendoza.',
@@ -75,7 +79,7 @@ if (existsSync(indexFile)) {
   const adminHtml = pages['/admin'].replace('/manifest.webmanifest', '/admin.webmanifest').replace('content="index, follow, max-image-preview:large"', 'content="noindex, nofollow"');
   app.use(express.static(env.clientDist, { index: false }));
   // Un archivo de /assets que no existe no puede devolver la página: los caches lo guardarían como si fuera el script.
-  app.use('/assets', (_req, res) => res.status(404).end());
+  app.use('/assets', (_req, res) => res.status(404).set('Cache-Control', 'no-store').end());
   app.get('/{*splat}', (req, res) => {
     const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
     if (path === '/admin' || path.startsWith('/admin/')) return res.type('html').set('X-Robots-Tag', 'noindex, nofollow').send(adminHtml);
