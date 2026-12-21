@@ -34,7 +34,7 @@ const indexFile = join(env.clientDist, 'index.html');
 const PAGES = {
   '/': {
     title: 'Sunset Sessions Mza · Booking de DJs y eventos en Mendoza',
-    description: 'Productora del underground mendocino que conecta DJs con eventos en toda la provincia de Mendoza. Sumate como DJ o planeá tu evento con nosotros.',
+    description: 'El Tinder de los DJs de Mendoza: productora del underground que conecta DJs con eventos en toda la provincia. Sumate como DJ o planeá tu evento con nosotros.',
   },
   '/sumarme': {
     title: 'Sumate a la cartera de DJs · Sunset Sessions Mza',
